@@ -4,7 +4,7 @@ Status: COMPLETED
 Parent: PRD-1: Test App (Flask + Vite) Hello World PRD
 
 ## Workspace Scope
-- Root: `/Users/kevinsullivan/code/ReSpecT-MCP/test_app_root`
+- Root: `/Users/kevinsullivan/code/test-app/`
 - In-scope: Minimal backend and frontend scaffolding for Hello World UI and `/api/health` endpoint; Vite dev proxy; dev servers.
 - Out-of-scope: Persistence, multi-route navigation, auth, tests beyond manual verification, production hardening, deployment automation.
 

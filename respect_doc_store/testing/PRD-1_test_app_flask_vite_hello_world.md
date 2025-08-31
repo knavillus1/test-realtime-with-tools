@@ -16,7 +16,7 @@ Requirements for a minimal, non-production test web app demonstrating the ReSpec
 - Dev setup script: Root-level `setup.sh` orchestrates idempotent setup and starts both servers
 
 ## Workspace Scope
-- Project root: `/Users/kevinsullivan/code/ReSpecT-MCP/test_app_root`
+- Project root: `/Users/kevinsullivan/code/test-app/`
 - In-scope: Minimal backend and frontend scaffolding required for Hello World UI and `/api/health` endpoint
 - Out-of-scope: Persistence, multi-route navigation, auth, testing beyond manual verification, production hardening, deployment automation
 

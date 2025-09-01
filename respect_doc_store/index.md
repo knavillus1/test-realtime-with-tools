@@ -13,18 +13,18 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 
 ## Artifact Index
 
-1,PRD-1,Flask + React/Vite Scaffold,ACTIVE,true,
+1,PRD-1,Flask + React/Vite Scaffold,TESTING,true,
 2,ADR-2,Monorepo Layout and Process Model,,false,PRD-1
 3,ADR-3,Dev Integration via Vite Proxy,,false,PRD-1
 4,ADR-4,Python Dependencies and Venv with `uv`,,false,PRD-1
-5,REQ-5,Create initial project structure,NEW,false,PRD-1
-6,REQ-6,Minimal Flask backend,NEW,false,PRD-1
-7,REQ-7,Vite + React scaffold,NEW,false,PRD-1
-8,REQ-8,Static Hello World page,NEW,false,PRD-1
-9,REQ-9,Backend-powered Hello World page,NEW,false,PRD-1
-10,REQ-10,Vite dev proxy for API,NEW,false,PRD-1
-11,REQ-11,Root `startup.sh` script (idempotent),NEW,false,PRD-1
-12,REQ-12,Basic documentation,NEW,false,PRD-1
+5,REQ-5,Create initial project structure,TESTING,false,PRD-1
+6,REQ-6,Minimal Flask backend,TESTING,false,PRD-1
+7,REQ-7,Vite + React scaffold,TESTING,false,PRD-1
+8,REQ-8,Static Hello World page,TESTING,false,PRD-1
+9,REQ-9,Backend-powered Hello World page,TESTING,false,PRD-1
+10,REQ-10,Vite dev proxy for API,TESTING,false,PRD-1
+11,REQ-11,Root `startup.sh` script (idempotent),TESTING,false,PRD-1
+12,REQ-12,Basic documentation,TESTING,false,PRD-1
 13,TASKPRD-13,Tasks for Flask + React/Vite Scaffold,COMPLETED,true,
 14,TASK-14,Initialize repo structure and base config,COMPLETED,false,TASKPRD-13
 15,TASK-15,Scaffold minimal Flask backend with uv,COMPLETED,false,TASKPRD-13
@@ -32,3 +32,9 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 17,TASK-17,Implement Hello pages and routing,COMPLETED,false,TASKPRD-13
 18,TASK-18,Create idempotent root startup.sh,COMPLETED,false,TASKPRD-13
 19,TASK-19,Add README with quickstart and troubleshooting,COMPLETED,false,TASKPRD-13
+20,SACC-20,Repo structure and docs present,NEW,false,PRD-1
+21,SACC-21,Backend API endpoints respond,NEW,false,PRD-1
+22,SACC-22,startup.sh is idempotent,NEW,false,PRD-1
+23,SACC-23,Frontend dev server and API proxy work,NEW,false,PRD-1
+24,UACC-24,Static Hello page renders,NEW,false,PRD-1
+25,UACC-25,API Hello page renders backend message,NEW,false,PRD-1

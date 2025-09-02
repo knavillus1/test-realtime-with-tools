@@ -25,3 +25,10 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 10,REQ-10,Configurable ports via environment,NEW,false,PRD-1
 11,REQ-11,Frontend Hello World display,NEW,false,PRD-1
 12,REQ-12,Idempotent dependency installation,NEW,false,PRD-1
+13,TASKPRD-13,Greenfield Monorepo Tasks,COMPLETED,true,
+14,TASK-14,Create monorepo skeleton,COMPLETED,false,TASKPRD-13
+15,TASK-15,Scaffold Flask backend with Hello World,COMPLETED,false,TASKPRD-13
+16,TASK-16,Scaffold Vite React frontend,COMPLETED,false,TASKPRD-13
+17,TASK-17,Configure Vite dev proxy to Flask,COMPLETED,false,TASKPRD-13
+18,TASK-18,Implement unified startup script,COMPLETED,false,TASKPRD-13
+19,TASK-19,Document usage and OS support,COMPLETED,false,TASKPRD-13

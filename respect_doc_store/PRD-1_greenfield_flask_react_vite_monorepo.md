@@ -1,5 +1,6 @@
 # PRD-1: Greenfield Monorepo: Flask + React (Vite) with unified startup
 Status: ACTIVE
+Referenced by: TASKPRD-13
 
 ## Overview
 Requirements for a greenfield web app monorepo that includes a Flask backend, a React frontend built with Vite, and a single `startup.sh` script to handle environment setup, dependency installation, and running both services for local development. The backend must expose a simple Hello World API, and the frontend must fetch and display its response.
@@ -107,62 +108,71 @@ POSIX shell is ubiquitous on macOS/Linux, has zero additional runtime deps, and 
 *Statement*: GIVEN a clean workspace, THEN the system SHALL provide a monorepo layout with `backend/`, `frontend/`, and `scripts/` directories.  
 *Rationale*: Establishes clear separation and a standard project structure.  
 *Fit*: Directories exist at repository root with placeholder README or initial files as applicable.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-14 (COMPLETED)  
 ### REQ-7: Backend Hello World endpoint
 *Status*: NEW  
 *Pattern*: Event-driven  
 *Statement*: WHEN a GET request is made to `/api/hello`, THEN the backend SHALL return JSON `{ "message": "Hello, World!" }` with HTTP 200.  
 *Rationale*: Provides a minimal, testable API and backend bootstrapping.  
 *Fit*: Curl `http://localhost:5001/api/hello` returns `{"message":"Hello, World!"}`.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-15 (COMPLETED)  
 ### REQ-8: Unified startup script
 *Status*: NEW  
 *Pattern*: Event-driven  
 *Statement*: WHEN a developer runs `scripts/startup.sh`, THEN the system SHALL verify prerequisites, set up environments, install dependencies, and start both backend and frontend concurrently.  
 *Rationale*: Simplifies onboarding and daily development workflows.  
 *Fit*: Single command starts both servers; console shows both URLs and logs; exits cleanly with Ctrl+C.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-18 (COMPLETED)  
 ### REQ-9: Vite dev proxy configuration
 *Status*: NEW  
 *Pattern*: State-driven  
 *Statement*: WHILE running in development, the Vite dev server SHALL proxy requests starting with `/api` to the Flask backend.  
 *Rationale*: Avoids CORS configuration and keeps frontend code simple.  
 *Fit*: Requests from the browser to `/api/hello` succeed via Vite on port 5173.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-17 (COMPLETED)  
 ### REQ-10: Configurable ports via environment
 *Status*: NEW  
 *Pattern*: Parameterized  
 *Statement*: The system SHALL allow overriding the backend and frontend ports via `APP_BACKEND_PORT` and `APP_FRONTEND_PORT`.  
 *Rationale*: Prevents port collisions on developer machines.  
 *Fit*: Setting env vars before running `startup.sh` changes bind ports; defaults remain 5001 and 5173.  
-*Priority*: Should
+*Priority*: Should  
+*Implementing Tasks*: TASK-15 (COMPLETED), TASK-17 (COMPLETED), TASK-18 (COMPLETED), TASK-19 (COMPLETED)  
 ### REQ-11: Frontend Hello World display
 *Status*: NEW  
 *Pattern*: Event-driven  
 *Statement*: WHEN the frontend loads, THEN it SHALL fetch `/api/hello` and render the `message` value in the page.  
 *Rationale*: Demonstrates end-to-end connectivity and data flow.  
 *Fit*: Visiting `http://localhost:5173` displays `Hello, World!` sourced from the backend.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-16 (COMPLETED)  
 ### REQ-12: Idempotent dependency installation
 *Status*: NEW  
 *Pattern*: Guarded action  
 *Statement*: The startup script SHALL avoid redundant installs when dependencies are already satisfied.  
 *Rationale*: Saves time and reduces friction on repeated runs.  
 *Fit*: Re-running `startup.sh` without changes skips Python and Node installation steps.  
-*Priority*: Should
+*Priority*: Should  
+*Implementing Tasks*: TASK-18 (COMPLETED), TASK-19 (COMPLETED)  
 ### REQ-4: Cross-platform expectations
 *Status*: NEW  
 *Pattern*: Constraint  
 *Statement*: The system SHALL support macOS and Linux; Windows developers MAY use WSL.  
 *Rationale*: Focus on primary dev environments while acknowledging Windows via WSL.  
 *Fit*: Documentation in `scripts/startup.sh` header notes OS expectations and WSL guidance.  
-*Priority*: Should
+*Priority*: Should  
+*Implementing Task*: TASK-19 (COMPLETED)  
 ### REQ-5: Graceful shutdown
 *Status*: NEW  
 *Pattern*: Event-driven  
 *Statement*: WHEN the user terminates the startup script (e.g., Ctrl+C), THEN both the Flask and Vite processes SHALL be terminated.  
 *Rationale*: Avoid orphaned processes and port conflicts.  
 *Fit*: Sending SIGINT stops both servers and returns to the shell prompt; ports are freed.  
-*Priority*: Must
+*Priority*: Must  
+*Implementing Task*: TASK-18 (COMPLETED)  
 
 <!-- ReSpecT v0.1.0 -->

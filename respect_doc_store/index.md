@@ -13,28 +13,17 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 
 ## Artifact Index
 
-1,PRD-1,Greenfield Monorepo: Flask + React (Vite) with unified startup,COMPLETED,true,
-2,ADR-2,Monorepo structure and dev proxy,,false,PRD-1
-3,ADR-3,Startup orchestration approach,,false,PRD-1
-4,REQ-4,Cross-platform expectations,COMPLETED,false,PRD-1
-5,REQ-5,Graceful shutdown,COMPLETED,false,PRD-1
-6,REQ-6,Monorepo skeleton,COMPLETED,false,PRD-1
-7,REQ-7,Backend Hello World endpoint,COMPLETED,false,PRD-1
-8,REQ-8,Unified startup script,COMPLETED,false,PRD-1
-9,REQ-9,Vite dev proxy configuration,COMPLETED,false,PRD-1
-10,REQ-10,Configurable ports via environment,COMPLETED,false,PRD-1
-11,REQ-11,Frontend Hello World display,COMPLETED,false,PRD-1
-12,REQ-12,Idempotent dependency installation,COMPLETED,false,PRD-1
-13,TASKPRD-13,Greenfield Monorepo Tasks,COMPLETED,true,
-14,TASK-14,Create monorepo skeleton,COMPLETED,false,TASKPRD-13
-15,TASK-15,Scaffold Flask backend with Hello World,COMPLETED,false,TASKPRD-13
-16,TASK-16,Scaffold Vite React frontend,COMPLETED,false,TASKPRD-13
-17,TASK-17,Configure Vite dev proxy to Flask,COMPLETED,false,TASKPRD-13
-18,TASK-18,Implement unified startup script,COMPLETED,false,TASKPRD-13
-19,TASK-19,Document usage and OS support,COMPLETED,false,TASKPRD-13
-20,SACC-20,"Hello API, JSON response",PASSED,false,PRD-1
-21,SACC-21,"Vite proxy, frontend port routing",PASSED,false,PRD-1
-22,UACC-22,"Startup script, idempotent installs, graceful shutdown",PASSED,false,PRD-1
-23,UACC-23,"Monorepo layout, backend and frontend present",PASSED,false,PRD-1
-24,UACC-24,"Frontend display, Hello, World!",PASSED,false,PRD-1
-25,UACC-25,"Cross-platform docs, macOS/Linux, WSL notes",PASSED,false,PRD-1
+1,PRD-1,Greenfield Web App Scaffold (Flask + React + Vite + TypeScript),ACTIVE,true,
+2,ADR-2,Development Integration and Orchestration,,false,PRD-1
+3,REQ-3,Backend Flask skeleton and /api/hello,NEW,false,PRD-1
+4,REQ-4,Frontend React + Vite + TypeScript scaffold,NEW,false,PRD-1
+5,REQ-5,Dev proxy configuration,NEW,false,PRD-1
+6,REQ-6,Idempotent startup.sh with graceful shutdown,NEW,false,PRD-1
+7,REQ-7,Environment targets and constraints,NEW,false,PRD-1
+8,TASKPRD-8,Greenfield Scaffold Implementation Tasks,ACTIVE,true,
+9,TASK-9,Initialize Flask backend with /api/hello,NEW,false,TASKPRD-8
+10,TASK-10,Scaffold React + Vite + TypeScript frontend,NEW,false,TASKPRD-8
+11,TASK-11,Configure Vite dev proxy for /api,NEW,false,TASKPRD-8
+12,TASK-12,Implement idempotent startup.sh with graceful shutdown,NEW,false,TASKPRD-8
+13,TASK-13,Verify end-to-end integration,NEW,false,TASKPRD-8
+14,TASK-14,Document environment targets and usage,NEW,false,TASKPRD-8

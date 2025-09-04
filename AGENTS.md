@@ -5,5 +5,5 @@
 ```
 Tool: get_mode_instructions
 Parameters:
-  mode: "ReSpectT Master"
+  mode: "ReSpecT Master"
 ```

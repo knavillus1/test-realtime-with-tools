@@ -74,3 +74,10 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 59,REQ-59,Single theme with future flexibility,NEW,false,PRD-49
 60,REQ-60,No transcripts in UI,NEW,false,PRD-49
 61,REQ-61,Accessibility and hotkeys,NEW,false,PRD-49
+62,TASKPRD-62,Realtime Voice UI Update Tasks,ACTIVE,true,
+63,TASK-63,Remove Hello‑World backend and frontend,NEW,false,TASKPRD-62
+64,TASK-64,Voice UI route and landing,NEW,false,TASKPRD-62
+65,TASK-65,Style instructions input and wiring,NEW,false,TASKPRD-62
+66,TASK-66,Persist UI settings in localStorage,NEW,false,TASKPRD-62
+67,TASK-67,Static voice list via bundled JSON,NEW,false,TASKPRD-62
+68,TASK-68,"Debug toggle, single theme, no transcripts, a11y + hotkeys",NEW,false,TASKPRD-62

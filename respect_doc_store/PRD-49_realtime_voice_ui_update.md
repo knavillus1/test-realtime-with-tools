@@ -1,5 +1,6 @@
 # PRD-49: Realtime Voice UI Update (Remove Hello World, Static Voices, Style Instructions)
 `Status`: ACTIVE
+`Referenced by`: TASKPRD-62
 ## Overview
 Refactor the app’s UI to focus exclusively on the realtime voice demo. Remove the legacy Hello‑World scaffold (backend route and frontend page), make the voice experience first‑class at a dedicated route, and introduce a free‑text “style instructions” box applied as system‑level guidance for the voice chat. Persist key UI settings in localStorage. Use a static, build‑time JSON config for the list of available voices. Provide a toggle to show/hide the debug panel. Ship a single theme for now but keep the theme system flexible for future expansion.
 
@@ -109,6 +110,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 
 ### REQ-52: Remove Hello‑World backend and frontend
 `Status`: NEW
+`Implementing Tasks`: TASK-63 (NEW)
 *Pattern*: Capability  
 *Statement*: The system SHALL remove the Hello‑World backend route (e.g., `GET /api/hello`) and all frontend references/pages that consume it, including related docs and tests.  
 *Rationale*: Reduce dead code and align the UI with the realtime voice focus.  
@@ -116,6 +118,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-54: Voice UI route and landing
 `Status`: NEW
+`Implementing Tasks`: TASK-64 (NEW)
 *Pattern*: Interface contract  
 *Statement*: The system SHALL serve the voice UI at `/voice`. The home route `/` SHALL render the voice UI or redirect to `/voice`.  
 *Rationale*: Establish a single, predictable entry point for the demo.  
@@ -123,6 +126,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-55: Style instructions input
 `Status`: NEW
+`Implementing Tasks`: TASK-65 (NEW)
 *Pattern*: Capability  
 *Statement*: The UI SHALL include a multi‑line text input for free‑form “style instructions” to be applied as system instructions for the voice chat.  
 *Rationale*: Allows non‑developers to steer voice persona, tone, and cadence.  
@@ -130,6 +134,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-56: Persist UI settings in localStorage
 `Status`: NEW
+`Implementing Tasks`: TASK-66 (NEW)
 *Pattern*: State‑driven  
 *Statement*: The system SHALL persist voice choice, turn detection mode and parameters, style instructions text, debug toggle state, and theme in `localStorage`.  
 *Rationale*: Preserve user preferences across reloads for demo continuity.  
@@ -137,6 +142,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-57: Static voice list via bundled JSON
 `Status`: NEW
+`Implementing Tasks`: TASK-67 (NEW)
 *Pattern*: Environmental  
 *Statement*: The voice picker SHALL be populated from a bundled static JSON config imported at build time. No backend fetch SHALL be used. Default voice SHALL be `Marin`.  
 *Rationale*: No server endpoint exists; a static list keeps the UI predictable.  
@@ -144,6 +150,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-58: Debug panel toggle; debug off by default
 `Status`: NEW
+`Implementing Tasks`: TASK-68 (NEW)
 *Pattern*: Process  
 *Statement*: The UI SHALL include a control to show/hide the debug panel. The default state SHALL be hidden on first load.  
 *Rationale*: Keep the UI clean for demos while retaining diagnostics when needed.  
@@ -151,6 +158,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-59: Single theme with future flexibility
 `Status`: NEW
+`Implementing Tasks`: TASK-68 (NEW)
 *Pattern*: Architectural  
 *Statement*: The UI SHALL ship with a single active theme and SHALL hide theme toggles, while retaining a CSS variable system that enables adding themes later without refactoring.  
 *Rationale*: Avoids premature complexity but preserves flexibility.  
@@ -158,6 +166,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-60: No transcripts in UI
 `Status`: NEW
+`Implementing Tasks`: TASK-68 (NEW)
 *Pattern*: Security/Privacy  
 *Statement*: The UI SHALL NOT display or store transcripts or user/model content beyond ephemeral logs suitable for debugging.  
 *Rationale*: Reduce privacy risk and scope; this phase focuses on audio controls and persona only.  
@@ -165,6 +174,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Must
 ### REQ-61: Accessibility and hotkeys
 `Status`: NEW
+`Implementing Tasks`: TASK-68 (NEW)
 *Pattern*: Interface contract  
 *Statement*: The voice UI SHALL include accessible labels (aria) and maintain shortcuts: Space to Start/Stop and Cmd/Ctrl+M to Mute/Unmute.  
 *Rationale*: Usability and parity with the prototype.  
@@ -172,6 +182,7 @@ Removes runtime network dependency and ensures the UI functions without addition
 *Priority*: Should
 ### REQ-53: Chrome‑first support
 `Status`: NEW
+`Implementing Tasks`: TASK-64 (NEW)
 *Pattern*: Environmental  
 *Statement*: The UI SHALL target Chrome (current stable) on macOS for acceptance.  
 *Rationale*: Scope control consistent with prior phases.  

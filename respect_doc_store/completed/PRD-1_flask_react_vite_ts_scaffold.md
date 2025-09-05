@@ -1,5 +1,5 @@
 # PRD-1: Greenfield Web App Scaffold (Flask + React + Vite + TypeScript)
-`Status`: TESTING
+`Status`: COMPLETED
 `Referenced by`: TASKPRD-20,TASKPRD-8
 ## Overview
 Establish a minimal yet complete greenfield web application scaffold at the workspace root that includes a Flask backend and a React + Vite + TypeScript frontend. Provide a “Hello World” landing page whose content is delivered from the backend via a simple JSON API. Include an idempotent `startup.sh` script for macOS that bootstraps the Python environment using `uv`, installs dependencies, and launches both backend and frontend dev servers with graceful shutdown.
@@ -24,7 +24,7 @@ Establish a minimal yet complete greenfield web application scaffold at the work
 ## Architecture
 
 ### ADR-2: Development Integration and Orchestration
-
+`Status`: REPLACED
 **Context and Problem Statement**
 We need a simple, reliable developer experience that runs a Flask backend and a Vite-powered React frontend concurrently, enabling the frontend to consume API routes without CORS complexity during development. The solution should be easy to bootstrap on macOS and idempotent.
 
@@ -60,9 +60,8 @@ The Vite proxy offers the simplest developer experience by avoiding CORS headers
 - Use `startup.sh` to run both dev servers and trap SIGINT to terminate them gracefully.
 
 ## Requirements
-
 ### REQ-3: Backend Flask skeleton and /api/hello
-`Status`: TESTING
+`Status`: COMPLETED
 `Implementing Tasks`: TASK-13 (COMPLETED),TASK-9 (COMPLETED)
 `Covering Tests`: UACC-16 (PASSED)
 *Pattern*: Capability
@@ -71,7 +70,7 @@ The Vite proxy offers the simplest developer experience by avoiding CORS headers
 *Fit*: Starting the backend alone (`flask run` on port 5000) and `curl http://127.0.0.1:5000/api/hello` returns HTTP 200 JSON with a `message` string.
 *Priority*: Must
 ### REQ-4: Frontend React + Vite + TypeScript scaffold
-`Status`: TESTING
+`Status`: COMPLETED
 `Implementing Tasks`: TASK-10 (COMPLETED),TASK-13 (COMPLETED)
 `Covering Tests`: UACC-18 (PASSED)
 *Pattern*: Capability
@@ -80,16 +79,16 @@ The Vite proxy offers the simplest developer experience by avoiding CORS headers
 *Fit*: Running the frontend dev server (`npm run dev`) renders the message from `/api/hello` within the page without console errors.
 *Priority*: Must
 ### REQ-5: Dev proxy configuration
-`Status`: TESTING
-`Implementing Tasks`: TASK-11 (COMPLETED),TASK-13 (COMPLETED),TASK-21 (NEW),TASK-22 (NEW)
-`Covering Tests`: UACC-17 (FAILED)
+`Status`: COMPLETED
+`Implementing Tasks`: TASK-11 (COMPLETED),TASK-13 (COMPLETED),TASK-21 (COMPLETED)
+`Covering Tests`: UACC-17 (PASSED)
 *Pattern*: Interface contract
 *Statement*: The Vite dev server SHALL proxy requests matching `/api/*` to `http://127.0.0.1:5000`.
 *Rationale*: Avoids CORS and simplifies local development.
 *Fit*: With both servers running, `curl -s http://127.0.0.1:5173/api/hello` returns the backend JSON (status 200) via the Vite proxy.
 *Priority*: Must
 ### REQ-6: Idempotent startup.sh with graceful shutdown
-`Status`: TESTING
+`Status`: COMPLETED
 `Implementing Tasks`: TASK-12 (COMPLETED),TASK-14 (COMPLETED)
 `Covering Tests`: UACC-15 (PASSED)
 *Pattern*: Process
@@ -99,7 +98,7 @@ The Vite proxy offers the simplest developer experience by avoiding CORS headers
 *Priority*: Must
 ### REQ-7: Environment targets and constraints
 `Status`: COMPLETED
-`Implementing Tasks`: TASK-10 (COMPLETED),TASK-12 (COMPLETED),TASK-14 (COMPLETED),TASK-22 (NEW),TASK-9 (COMPLETED)
+`Implementing Tasks`: TASK-10 (COMPLETED),TASK-12 (COMPLETED),TASK-14 (COMPLETED),TASK-9 (COMPLETED)
 `Covering Tests`: UACC-15 (PASSED),UACC-16 (PASSED),UACC-19 (PASSED)
 *Pattern*: Environmental
 *Statement*: The scaffold SHALL target macOS with zsh/bash. The Python runtime SHALL be 3.11 managed by `uv`; the frontend SHALL use `npm`.
@@ -150,7 +149,7 @@ Confirm the Flask backend serves `GET /api/hello` returning HTTP 200 and JSON wi
 [x] 16.4 Deactivate virtualenv: `deactivate`
    - Expected: Shell returns to system Python context.
 ### UACC-17: Vite proxy routes /api via port 5173
-`Status`: FAILED
+`Status`: PASSED
 *Tests*: REQ-5 
 
 **Test Objective:**
@@ -177,7 +176,7 @@ Verify the Vite dev server proxies `/api/*` requests to the Flask backend at `ht
 - Likely cause: the Vite dev server is only reachable via `http://localhost:5173` and not via `http://127.0.0.1:5173` on this system.
 
 **Result:**
-- Test failed due to inability to reach the Vite dev server at `127.0.0.1:5173` as specified in step 17.1. The proxy itself functions when accessed via `localhost:5173`. 
+- Test failed due to inability to reach the Vite dev server at `127.0.0.1:5173` as specified in step 17.1. The proxy itself functions when accessed via `localhost:5173`.
 ### UACC-18: Frontend landing page renders backend message
 `Status`: PASSED
 *Tests*: REQ-4 

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import VoiceDemo from "./VoiceDemo";
 
 const container = document.getElementById("root");
 if (!container) {
@@ -9,7 +10,10 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <div style={{ fontFamily: "system-ui, sans-serif" }}>
+      <App />
+      <hr style={{ margin: "24px 0" }} />
+      <VoiceDemo />
+    </div>
   </StrictMode>
 );
-

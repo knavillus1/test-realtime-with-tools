@@ -13,10 +13,13 @@
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "baseUrl": ".",
+    "paths": {
+      "@realtime-client/*": ["../packages/realtime-client/src/*"]
+    }
   },
   "include": [
     "src"
   ]
 }
-

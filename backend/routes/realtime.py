@@ -80,7 +80,20 @@ def mint_token():
         # Avoid leaking sensitive details; use generic error
         return jsonify({"error": "Unable to mint token"}), 502
 
-    # Do not include any server secrets; pass through token payload
-    # Keeping body minimal while including fields returned by OpenAI
-    return jsonify(result), 200
+    # Normalize response for the client SDK: expect { token, model, expires_at?, id? }
+    client_secret = (result or {}).get("client_secret") or {}
+    token_value = client_secret.get("value")
+    if not token_value:
+        logger.warning("realtime.token.mint.missing_client_secret")
+        return jsonify({"error": "Unable to mint token"}), 502
 
+    resp_body = {
+        "token": token_value,
+        "model": model,
+    }
+    if "expires_at" in client_secret:
+        resp_body["expires_at"] = client_secret["expires_at"]
+    if "id" in result:
+        resp_body["id"] = result["id"]
+
+    return jsonify(resp_body), 200

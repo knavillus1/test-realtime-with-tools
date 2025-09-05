@@ -35,21 +35,21 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 20,TASKPRD-20,Fix Vite dev proxy reachability via 127.0.0.1,COMPLETED,true,
 21,TASK-21,Ensure Vite is reachable at 127.0.0.1:5173 and proxies /api,COMPLETED,false,TASKPRD-20
 22,ASD-22,Greenfield Web App Scaffold Architecture Summary 2025-09-05,ACTIVE,true,
-23,PRD-23,Realtime Voice Phase 1 (Full‑Duplex WebRTC),TESTING,true,
-24,ADR-24,Realtime Architecture and Packaging (WebRTC + Ephemeral Tokens),,false,PRD-23
-25,REQ-25,Remote audio playback,TESTING,false,PRD-23
-26,REQ-26,Error handling and user feedback,TESTING,false,PRD-23
-27,REQ-27,Chrome‑first compatibility,TESTING,false,PRD-23
-28,REQ-28,Security constraints,TESTING,false,PRD-23
-29,REQ-29,Dev workflow compatibility,TESTING,false,PRD-23
-30,REQ-30,"Minimal logging, no PII",TESTING,false,PRD-23
-31,REQ-31,Full‑duplex WebRTC session,TESTING,false,PRD-23
-32,REQ-32,Ephemeral token mint endpoint,TESTING,false,PRD-23
-33,REQ-33,Microphone capture & permissions,TESTING,false,PRD-23
-34,REQ-34,Mute/unmute control,TESTING,false,PRD-23
-35,REQ-35,Start/Stop session control,TESTING,false,PRD-23
-36,REQ-36,Minimal UI with future hooks,TESTING,false,PRD-23
-37,REQ-37,Package separation for realtime,TESTING,false,PRD-23
+23,PRD-23,Realtime Voice Phase 1 (Full‑Duplex WebRTC),COMPLETED,true,
+24,ADR-24,Realtime Architecture and Packaging (WebRTC + Ephemeral Tokens),ACTIVE,false,PRD-23
+25,REQ-25,Remote audio playback,COMPLETED,false,PRD-23
+26,REQ-26,Error handling and user feedback,COMPLETED,false,PRD-23
+27,REQ-27,Chrome‑first compatibility,COMPLETED,false,PRD-23
+28,REQ-28,Security constraints,COMPLETED,false,PRD-23
+29,REQ-29,Dev workflow compatibility,COMPLETED,false,PRD-23
+30,REQ-30,"Minimal logging, no PII",COMPLETED,false,PRD-23
+31,REQ-31,Full‑duplex WebRTC session,COMPLETED,false,PRD-23
+32,REQ-32,Ephemeral token mint endpoint,COMPLETED,false,PRD-23
+33,REQ-33,Microphone capture & permissions,COMPLETED,false,PRD-23
+34,REQ-34,Mute/unmute control,COMPLETED,false,PRD-23
+35,REQ-35,Start/Stop session control,COMPLETED,false,PRD-23
+36,REQ-36,Minimal UI with future hooks,COMPLETED,false,PRD-23
+37,REQ-37,Package separation for realtime,COMPLETED,false,PRD-23
 38,TASKPRD-38,Realtime Voice Phase 1 Tasks,COMPLETED,true,
 39,TASK-39,Backend token mint endpoint and server utils,COMPLETED,false,TASKPRD-38
 40,TASK-40,Realtime client package (browser/WebRTC),COMPLETED,false,TASKPRD-38
@@ -57,7 +57,20 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 42,TASK-42,Package separation and workspace integration,COMPLETED,false,TASKPRD-38
 43,TASK-43,Error handling and minimal logging (no PII),COMPLETED,false,TASKPRD-38
 44,TASK-44,Chrome‑first validation and workflow compatibility,COMPLETED,false,TASKPRD-38
-45,SACC-45,Code Structure and Packaging Verification,NEW,false,PRD-23
-46,SACC-46,Error Handling and Minimal Logging,NEW,false,PRD-23
-47,UACC-47,"Realtime Voice Smoke Test (Start/Stop, Mute/Unmute, Audio)",NEW,false,PRD-23
-48,UACC-48,Backend Token Endpoint and Security Checks,NEW,false,PRD-23
+45,SACC-45,Code Structure and Packaging Verification,PASSED,false,PRD-23
+46,SACC-46,Error Handling and Minimal Logging,PASSED,false,PRD-23
+47,UACC-47,"Realtime Voice Smoke Test (Start/Stop, Mute/Unmute, Audio)",PASSED,false,PRD-23
+48,UACC-48,Backend Token Endpoint and Security Checks,PASSED,false,PRD-23
+49,PRD-49,"Realtime Voice UI Update (Remove Hello World, Static Voices, Style Instructions)",ACTIVE,true,
+50,ADR-50,UI Consolidation and Route Strategy,,false,PRD-49
+51,ADR-51,Configuration and Persistence (Static Voices + localStorage),,false,PRD-49
+52,REQ-52,Remove Hello‑World backend and frontend,NEW,false,PRD-49
+53,REQ-53,Chrome‑first support,NEW,false,PRD-49
+54,REQ-54,Voice UI route and landing,NEW,false,PRD-49
+55,REQ-55,Style instructions input,NEW,false,PRD-49
+56,REQ-56,Persist UI settings in localStorage,NEW,false,PRD-49
+57,REQ-57,Static voice list via bundled JSON,NEW,false,PRD-49
+58,REQ-58,Debug panel toggle; debug off by default,NEW,false,PRD-49
+59,REQ-59,Single theme with future flexibility,NEW,false,PRD-49
+60,REQ-60,No transcripts in UI,NEW,false,PRD-49
+61,REQ-61,Accessibility and hotkeys,NEW,false,PRD-49

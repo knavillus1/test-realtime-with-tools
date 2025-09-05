@@ -50,8 +50,7 @@ def mint_ephemeral_realtime_token(
         "model": model or DEFAULT_MODEL,
         # Some models accept a default voice for generated audio
         "voice": voice or DEFAULT_VOICE,
-        # TTL clamp to max 60 seconds for safety
-        "expires_in": _clamp_ttl(ttl_seconds),
+        # Note: Some API versions reject 'expires_in'; omit to use service default TTL
     }
 
     try:
@@ -88,4 +87,3 @@ def _safe_body(resp: requests.Response) -> str:
         return txt[:512]
     except Exception:
         return "<unavailable>"
-

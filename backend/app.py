@@ -3,7 +3,13 @@ from __future__ import annotations
 from flask import Flask, Blueprint, jsonify
 import logging
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+
+# Load environment variables from backend/.env if present
+_BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(_BASE_DIR / ".env")
 
 # Define API blueprint mounted at /api
 api_bp = Blueprint("api", __name__, url_prefix="/api")

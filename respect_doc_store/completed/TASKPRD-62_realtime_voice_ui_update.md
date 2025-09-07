@@ -1,5 +1,5 @@
 # TASKPRD-62: Realtime Voice UI Update Tasks
-`Status`: ACTIVE
+`Status`: COMPLETED
 *Parent*: PRD-49: Realtime Voice UI Update (Remove Hello World, Static Voices, Style Instructions)  
 
 ## Workspace Scope
@@ -55,7 +55,12 @@ Root: `/Users/kevinsullivan/code/test-app`
 ## Implementation Tasks
 
 ### TASK-63: Remove Hello‑World backend and frontend
-`Status`: NEW
+`Status`: COMPLETED
+[x] 63.1 Remove backend route `/api/hello` from `backend/app.py`; ensure requests return 404.  
+[x] 63.2 Remove frontend `App.tsx` and any code fetching `/api/hello`; adjust entry to avoid references.  
+[x] 63.3 Update `README.md` and `scripts/verify.sh` to remove `/api/hello` references.  
+[x] 63.4 Verify repo search finds no `api/hello` in `backend/`, `frontend/`, or `scripts/`.  
+[x] 63.5 Run dev servers/build to confirm no errors and app loads.  
 *Implements*: REQ-52  
 *Description*: Remove the legacy `GET /api/hello` Flask endpoint and all frontend code that references it, including docs and verification scripts.  
 *Acceptance Criteria*:
@@ -64,10 +69,14 @@ Root: `/Users/kevinsullivan/code/test-app`
 - `README.md` and `scripts/verify.sh` contain no references to `/api/hello`.  
 - Repo search for `api/hello` yields no app code hits (`frontend/`, `backend/`, `scripts/`).  
 *Reference*:
-- `ASD-22` Architecture summary
+- `ASD-22` Architecture summary  
 - `respect_doc_store/guidance/updated_ui.md`
 ### TASK-64: Voice UI route and landing
-`Status`: NEW
+`Status`: COMPLETED
+[x] 64.1 Redirect `/` to `/voice` and render the voice UI on `/voice`.  
+[x] 64.2 Verify direct navigation and reload on `/voice` work without 404s (Vite SPA fallback).  
+[x] 64.3 Update `README.md` to document `/voice` as the entry point.  
+[x] 64.4 Sanity check repo for stray references to old landing.  
 *Implements*: REQ-54, REQ-53  
 *Description*: Expose the voice UI at `/voice` and make the home route `/` render the same view (or redirect to `/voice`). Keep dev‑server behavior consistent on direct navigation and reload.  
 *Acceptance Criteria*:
@@ -76,10 +85,14 @@ Root: `/Users/kevinsullivan/code/test-app`
 - No new backend endpoints are required.  
 - Verified on Chrome (current stable) on macOS.  
 *Reference*:
-- `respect_doc_store/guidance/ui_design.html`
+- `respect_doc_store/guidance/ui_design.html`  
 - `ASD-22` Architecture summary
 ### TASK-65: Style instructions input and wiring
-`Status`: NEW
+`Status`: COMPLETED
+[x] 65.1 Add labeled multi-line text area near session controls with helpful placeholder.  
+[x] 65.2 Thread style text into the realtime client so session start applies it.  
+[x] 65.3 If supported, update active session instructions on change; otherwise applies on next Start.  
+[x] 65.4 Persist value across reloads under `voice.ui.v1.styleText`.  
 *Implements*: REQ-55  
 *Description*: Add a multi‑line text area for free‑form "style instructions" and apply these as session‑level system instructions for the realtime voice client. Update live session on change if supported, or on next Start.  
 *Acceptance Criteria*:
@@ -88,10 +101,14 @@ Root: `/Users/kevinsullivan/code/test-app`
 - If runtime update is supported, changing text updates the active session; otherwise it takes effect on next Start.  
 - Value persists across reloads (pairs with TASK‑PROVISIONAL4).  
 *Reference*:
-- `respect_doc_store/guidance/voice_style_guide.md`
+- `respect_doc_store/guidance/voice_style_guide.md`  
 - `respect_doc_store/guidance/ui_design.html`
 ### TASK-66: Persist UI settings in localStorage
-`Status`: NEW
+`Status`: COMPLETED
+[x] 66.1 Add `frontend/src/state/ui_prefs.ts` with typed getters/setters under namespace `voice.ui.v1.*`.  
+[x] 66.2 Wire `styleText` to use helpers (read on load, save on change).  
+[x] 66.3 Define keys: `voice`, `mode`, `threshold`, `prefixMs`, `silenceMs`, `eagerness`, `styleText`, `debug`, `theme`.  
+[x] 66.4 Confirm values round‑trip in `localStorage` (no network/storage beyond browser).  
 *Implements*: REQ-56  
 *Description*: Persist key UI settings under a namespaced key in `localStorage`, restoring them on load. Include voice, turn mode and parameters, style text, debug toggle state, and theme.  
 *Acceptance Criteria*:
@@ -101,7 +118,11 @@ Root: `/Users/kevinsullivan/code/test-app`
 *Reference*:
 - `respect_doc_store/guidance/ui_design.html`
 ### TASK-67: Static voice list via bundled JSON
-`Status`: NEW
+`Status`: COMPLETED
+[x] 67.1 Add `frontend/src/config/voice_options.json` with `default: "Marin"` and a short list.  
+[x] 67.2 Import JSON in UI and render a voice `<select>` bound to session voice.  
+[x] 67.3 Apply selected voice on session start; persist under `voice.ui.v1.voice`.  
+[x] 67.4 Ensure no network fetch is used for voice list.  
 *Implements*: REQ-57  
 *Description*: Provide a static, bundled JSON config for voice options, imported at build time. Add a UI picker bound to the session’s voice. Default voice is `Marin`.  
 *Acceptance Criteria*:
@@ -112,7 +133,11 @@ Root: `/Users/kevinsullivan/code/test-app`
 *Reference*:
 - `respect_doc_store/guidance/voice_style_guide.md`
 ### TASK-68: Debug toggle, single theme, no transcripts, a11y + hotkeys
-`Status`: NEW
+`Status`: COMPLETED
+[x] 68.1 Add `frontend/src/ui/DebugPanel.tsx` and a Toggle in the UI; default hidden; persist `voice.ui.v1.debug`.  
+[x] 68.2 Ensure no transcript UI is present; verify no transcript storage code exists.  
+[x] 68.3 Define basic CSS variables/tokens for a single theme (no theme switcher).  
+[x] 68.4 Add aria-labels to controls; implement Space (Start/Stop) and Cmd/Ctrl+M (Mute/Unmute) hotkeys.  
 *Implements*: REQ-58, REQ-59, REQ-60, REQ-61  
 *Description*: Add a toggle to show/hide a debug panel (hidden by default). Ensure no transcripts are shown or stored. Keep a single active theme while retaining a CSS variable/token system for future themes. Add accessible labels and keyboard shortcuts (Space for Start/Stop, Cmd/Ctrl+M for Mute/Unmute).  
 *Acceptance Criteria*:
@@ -122,5 +147,3 @@ Root: `/Users/kevinsullivan/code/test-app`
 - Buttons and interactive controls have aria labels; Space and Cmd/Ctrl+M shortcuts operate as specified.  
 *Reference*:
 - `respect_doc_store/guidance/ui_design.html`
-
-<!-- ReSpecT v0.1.0 -->

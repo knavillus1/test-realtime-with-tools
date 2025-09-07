@@ -59,7 +59,7 @@ export function createRealtimeClient(
   const tokenUrl = config.tokenUrl ?? "/api/realtime/token";
   const realtimeUrl =
     config.realtimeUrl ??
-    "https://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview";
+    "https://api.openai.com/v1/realtime?model=gpt-realtime";
   const iceServers =
     config.iceServers ?? ([{ urls: "stun:stun.l.google.com:19302" }] as RTCIceServer[]);
 
@@ -192,7 +192,7 @@ export function createRealtimeClient(
       await pc.setLocalDescription(offer);
 
       // Exchange SDP with the Realtime endpoint
-      const model = token.model ?? config.model ?? "gpt-4o-realtime-preview";
+      const model = token.model ?? config.model ?? "gpt-realtime";
       const url = new URL(realtimeUrl);
       if (!url.searchParams.get("model")) url.searchParams.set("model", model);
 

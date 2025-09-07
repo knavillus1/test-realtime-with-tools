@@ -2,25 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Realtime Voice UI — Prototype</title>
+  <title>Realtime Voice UI — Redesigned</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     /* ─────────────────────────────
-       THEME SYSTEM (3 palettes, 4 colors each)
-       Use data-theme on <html> to switch
+       MODERN THEME SYSTEM
+       - Refined palettes for a modern, engaging feel.
+       - Added hover/focus variables for consistency.
     ───────────────────────────── */
     :root {
-      --c1: #0f172a; /* bg */
-      --c2: #1f2937; /* surface */
-      --c3: #93c5fd; /* primary */
-      --c4: #f1f5f9; /* text */
-      --muted: #9ca3af;
-      --ring: 0 0 0 2px color-mix(in srgb, var(--c3) 55%, transparent);
+      --c1: #0A0F1A; /* bg */
+      --c2: #151C2C; /* surface */
+      --c3: #3B82F6; /* primary */
+      --c4: #F0F4F9; /* text */
+      --muted: #8490A6;
+      --ring-color: color-mix(in srgb, var(--c3) 30%, transparent);
+      --ring: 0 0 0 3px var(--ring-color);
       --radius: 16px;
-      --shadow: 0 10px 25px rgba(0,0,0,.18);
-      --accent-grad: linear-gradient(135deg, color-mix(in srgb, var(--c3) 90%, white) 0%, var(--c3) 50%, color-mix(in srgb, var(--c3) 40%, #111827) 100%);
+      --shadow: 0 10px 30px -5px rgba(0,0,0,.25);
+      --accent-grad: linear-gradient(135deg, color-mix(in srgb, var(--c3) 85%, #fff) 0%, var(--c3) 100%);
+      --accent-grad-hover: linear-gradient(135deg, color-mix(in srgb, var(--c3) 95%, #fff) 0%, color-mix(in srgb, var(--c3) 70%, #000) 100%);
+      --transition-fast: 0.15s ease;
+      --transition-med: 0.25s ease;
     }
-    /* Theme B: sunset */
     html[data-theme="sunset"] {
       --c1: #1a141e;
       --c2: #2b1e2b;
@@ -28,24 +35,27 @@
       --c4: #ffe9f1;
       --muted: #c693b0;
     }
-    /* Theme C: seafoam */
     html[data-theme="seafoam"] {
       --c1: #0b1f1d;
       --c2: #102a28;
       --c3: #61d5c7;
       --c4: #e6fffb;
-      --muted: #7adcd0;
+      --muted: #89D8CF;
     }
 
     /* ─────────────────────────────
        BASE / LAYOUT
+       - Using modern font 'Inter' for better UI rendering.
+       - Refined background gradient for a subtle atmospheric effect.
     ───────────────────────────── */
     * { box-sizing: border-box }
     html, body { height: 100% }
     body {
       margin: 0;
-      font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      background: radial-gradient(1000px 600px at 100% -10%, color-mix(in srgb, var(--c3) 14%, transparent), transparent 70%) , var(--c1);
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background: radial-gradient(1200px 700px at 100% 0%, color-mix(in srgb, var(--c3) 8%, transparent), transparent 70%) , var(--c1);
       color: var(--c4);
       display: grid;
       place-items: center;
@@ -56,159 +66,222 @@
       display: grid;
       grid-template-columns: 360px 1fr;
       gap: 24px;
+      align-items: start;
     }
     @media (max-width: 920px) {
       .app { grid-template-columns: 1fr; }
     }
 
+    /* ─────────────────────────────
+       COMPONENTS
+       - Enhanced glassmorphism on cards.
+       - Added smooth transitions and microinteractions.
+    ───────────────────────────── */
     .card {
-      background: color-mix(in srgb, var(--c2) 92%, transparent);
-      border: 1px solid color-mix(in srgb, var(--c3) 18%, transparent);
+      background: color-mix(in srgb, var(--c2) 75%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c4) 8%, transparent);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 18px;
-      backdrop-filter: blur(6px);
+      padding: 24px;
+      backdrop-filter: blur(12px);
     }
     h1 {
-      margin: 0 0 12px;
-      font-size: 20px;
-      letter-spacing: .2px;
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.2px;
       display: flex; gap: 10px; align-items: center;
     }
-    .muted { color: var(--muted); font-size: 13px }
-    .row { display: grid; gap: 10px; margin: 12px 0 }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px }
+    .muted { color: var(--muted); font-size: 14px; font-weight: 400; }
+    .row { margin-bottom: 20px }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
 
-    label { font-size: 13px; color: var(--muted) }
-    select, input[type="range"], input[type="number"] {
+    label { font-size: 14px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 8px; }
+    select, textarea, input[type="range"], input[type="number"] {
       width: 100%;
-      background: #0b0f19;
+      background: color-mix(in srgb, var(--c1) 80%, transparent);
       color: var(--c4);
-      border: 1px solid color-mix(in srgb, var(--c3) 20%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c4) 10%, transparent);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       outline: none;
-      transition: box-shadow .15s ease, border-color .15s ease, transform .04s ease;
+      transition: box-shadow var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      font-family: inherit;
+      font-size: 16px;
     }
-    select:focus, input[type="range"]:focus, input[type="number"]:focus { box-shadow: var(--ring); border-color: var(--c3) }
-    input[type="range"] { padding: 8px 0; accent-color: var(--c3) }
-    input[type="number"] { background: #0b0f19 }
-
+    textarea { resize: vertical; }
+    select:focus, textarea:focus, input[type="range"]:focus, input[type="number"]:focus { box-shadow: var(--ring); border-color: var(--c3) }
+    select:hover, textarea:hover, input[type="number"]:hover { border-color: color-mix(in srgb, var(--c4) 25%, transparent); }
+    input[type="range"] { padding: 8px 0; accent-color: var(--c3); cursor: pointer; }
+    
+    /* Segmented Control - with a snappy sliding animation */
     .seg {
-      display: inline-grid; grid-auto-flow: column; gap: 8px; background: #0b0f19; padding: 6px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c3) 18%, transparent);
+      position: relative;
+      display: grid; grid-auto-flow: column;
+      background: color-mix(in srgb, var(--c1) 80%, transparent);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--c4) 10%, transparent);
+    }
+    .seg-highlight {
+      position: absolute;
+      top: 6px; bottom: 6px;
+      background: var(--accent-grad);
+      border-radius: 8px;
+      transition: transform var(--transition-med);
     }
     .seg button {
-      border: 0; padding: 8px 12px; border-radius: 10px; color: var(--c4); background: transparent; cursor: pointer;
-      transition: background .15s ease, transform .04s ease;
+      border: 0; padding: 8px 12px; border-radius: 8px; color: var(--c4); background: transparent; cursor: pointer;
+      font-weight: 600;
+      z-index: 1;
+      transition: color var(--transition-med), transform var(--transition-fast);
     }
-    .seg button[aria-pressed="true"] { background: var(--accent-grad) }
-    .seg button:active { transform: translateY(1px) }
+    .seg button:not([aria-pressed="true"]) { color: var(--muted); }
+    .seg button:not([aria-pressed="true"]):hover { color: var(--c4); }
+    .seg button:active { transform: translateY(1px) scale(0.98); }
 
-    .actions {
-      display: flex; gap: 12px; align-items: center; margin-top: 6px;
-    }
+    .actions { display: flex; gap: 12px; align-items: center; margin-top: 6px; margin-bottom: 24px }
     .btn {
-      appearance: none; border: 0; cursor: pointer; color: #0b0f19; font-weight: 600;
-      background: var(--accent-grad); padding: 12px 14px; border-radius: 14px;
-      display: inline-flex; align-items: center; gap: 8px; transition: transform .04s ease, filter .2s ease;
+      appearance: none; border: 0; cursor: pointer; color: var(--c4); font-weight: 600; font-size: 16px;
+      background: var(--accent-grad); background-size: 150% 150%;
+      padding: 12px 18px; border-radius: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: transform var(--transition-fast), filter var(--transition-med), background-position var(--transition-med);
     }
-    .btn:active { transform: translateY(1px) }
+    .btn:hover { background-position: 25% 25%; filter: brightness(1.1); }
+    .btn:active { transform: translateY(1px) scale(0.98); }
     .btn.secondary {
-      background: #0b0f19; color: var(--c4); border: 1px solid color-mix(in srgb, var(--c3) 18%, transparent);
+      background: color-mix(in srgb, var(--c1) 80%, transparent); color: var(--c4); border: 1px solid color-mix(in srgb, var(--c4) 10%, transparent);
     }
+    .btn.secondary:hover { border-color: color-mix(in srgb, var(--c4) 25%, transparent); background: var(--c2); }
+
+    /* Status Indicator - with a live pulsing animation */
     .status {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
-      background: color-mix(in srgb, var(--c3) 12%, #0b0f19);
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px;
+      background: color-mix(in srgb, var(--c3) 8%, var(--c1));
       color: var(--c4);
-      border: 1px dashed color-mix(in srgb, var(--c3) 28%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--c3) 25%, transparent);
       font-size: 14px;
+      font-weight: 600;
     }
-    .dot { inline-size: 10px; block-size: 10px; border-radius: 999px; background: #f87171 }
-    .dot.live { background: #34d399; box-shadow: 0 0 0 6px color-mix(in srgb, #34d399 20%, transparent) }
+    .dot { inline-size: 10px; block-size: 10px; border-radius: 999px; background: #f87171; }
+    .dot.live {
+      background: #34d399;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #34d399 20%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, #34d399 0%, transparent); } }
+
     .kbd {
-      font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      background: #0b0f19; padding: 4px 6px; border-radius: 6px; border: 1px solid #1f2a3a; color: var(--c4);
+      font: 12px 'Inter', ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      background: color-mix(in srgb, var(--c1) 50%, transparent); padding: 4px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--c4) 10%, transparent); color: var(--c4); box-shadow: 0 1px 1px color-mix(in srgb, var(--c4) 10%, transparent);
     }
-    .footer { margin-top: 8px; font-size: 12px; color: var(--muted) }
-    .legend { display:flex; justify-content: space-between; font-size:12px; color: var(--muted); margin-top:4px }
+    .footer { margin-top: 16px; font-size: 13px; color: var(--muted); }
+    #debug { white-space: pre-wrap; word-break: break-all; }
     .hidden { display: none !important }
+    
+    /* Collapsible Section */
+    details.card { padding: 0; }
+    details > summary {
+      list-style: none;
+      padding: 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after {
+      content: '▲';
+      font-size: 12px;
+      transition: transform var(--transition-med);
+    }
+    details[open] > summary::after { transform: rotate(180deg); }
+    .details-content { padding: 0 24px 24px; }
+
   </style>
 </head>
-<body>
+<body data-theme="default">
   <div class="app">
     <!-- LEFT: Controls -->
-    <section class="card" aria-label="Controls">
-      <h1>
-        🎙️ Realtime Voice UI
-        <span class="muted">prototype</span>
-      </h1>
-
-      <!-- Theme -->
-      <div class="row">
-        <label for="theme">Theme</label>
-        <div class="grid3">
-          <button class="btn secondary" data-theme="default" aria-pressed="true">Aurora</button>
-          <button class="btn secondary" data-theme="sunset" aria-pressed="false">Sunset</button>
-          <button class="btn secondary" data-theme="seafoam" aria-pressed="false">Seafoam</button>
-        </div>
-      </div>
-
-      <!-- Voice -->
-      <div class="row">
-        <label for="voice">Voice</label>
-        <select id="voice" aria-label="Select voice">
-          <!-- populated by script -->
-        </select>
-      </div>
-
-      <!-- Turn detection -->
-      <div class="row">
-        <label>Automatic turn detection</label>
-        <div class="seg" role="toolbar" aria-label="Turn detection mode">
-          <button id="mode-normal"  aria-pressed="true">Normal</button>
-          <button id="mode-semantic" aria-pressed="false">Semantic</button>
-          <button id="mode-disabled" aria-pressed="false">Disabled</button>
-        </div>
-      </div>
-
-      <!-- Normal controls -->
-      <div id="normal-controls">
+    <details class="card" open>
+      <summary>
+        <h1>Configuration</h1>
+      </summary>
+      <div class="details-content">
+        <!-- Theme -->
         <div class="row">
-          <label for="threshold">Threshold <span class="muted">(0.0 — 1.0)</span></label>
-          <input id="threshold" type="range" min="0" max="1" step="0.01" value="0.50" />
-          <div class="legend"><span>0</span><span id="threshold-val">0.50</span><span>1.0</span></div>
-        </div>
-        <div class="grid2">
-          <div class="row">
-            <label for="prefix">Prefix padding (ms)</label>
-            <input id="prefix" type="number" min="0" step="50" value="300" />
-          </div>
-          <div class="row">
-            <label for="silence">Silence duration (ms)</label>
-            <input id="silence" type="number" min="0" step="50" value="500" />
+          <label>Theme</label>
+          <div class="grid3 theme-switcher">
+            <button class="btn secondary" data-theme="default" aria-pressed="true">Aurora</button>
+            <button class="btn secondary" data-theme="sunset" aria-pressed="false">Sunset</button>
+            <button class="btn secondary" data-theme="seafoam" aria-pressed="false">Seafoam</button>
           </div>
         </div>
-      </div>
 
-      <!-- Semantic controls -->
-      <div id="semantic-controls" class="hidden">
+        <!-- Voice -->
         <div class="row">
-          <label for="eagerness">Eagerness</label>
-          <select id="eagerness">
-            <option value="auto" selected>Auto</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
+          <label for="voice">Voice</label>
+          <select id="voice" aria-label="Select voice">
+            <!-- populated by script -->
           </select>
         </div>
-      </div>
 
-      <div class="footer">
-        <span class="kbd">⌘/Ctrl</span> + <span class="kbd">M</span> to Mute •
-        <span class="kbd">Space</span> to Start/Stop
+        <!-- Voice Instructions -->
+        <div class="row">
+          <label for="voice-instructions">Voice Instructions</label>
+          <textarea id="voice-instructions" rows="3" placeholder="e.g., Speak in a friendly, helpful tone."></textarea>
+        </div>
+
+        <!-- Turn detection -->
+        <div class="row">
+          <label>Automatic turn detection</label>
+          <div class="seg" role="toolbar" aria-label="Turn detection mode">
+            <div class="seg-highlight"></div>
+            <button id="mode-normal"  aria-pressed="true">Normal</button>
+            <button id="mode-semantic" aria-pressed="false">Semantic</button>
+            <button id="mode-disabled" aria-pressed="false">Disabled</button>
+          </div>
+        </div>
+
+        <!-- Normal controls -->
+        <div id="normal-controls">
+          <div class="row">
+            <label for="threshold">Threshold <span class="muted">(0.0 — 1.0)</span></label>
+            <input id="threshold" type="range" min="0" max="1" step="0.01" value="0.50" />
+            <div class="legend"><span>0.0</span><span id="threshold-val">0.50</span><span>1.0</span></div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label for="prefix">Prefix (ms)</label>
+              <input id="prefix" type="number" min="0" step="50" value="300" />
+            </div>
+            <div>
+              <label for="silence">Silence (ms)</label>
+              <input id="silence" type="number" min="0" step="50" value="500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Semantic controls -->
+        <div id="semantic-controls" class="hidden">
+          <div class="row">
+            <label for="eagerness">Eagerness</label>
+            <select id="eagerness">
+              <option value="auto" selected>Auto</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span class="kbd">⌘/Ctrl</span> + <span class="kbd">M</span> to Mute •
+          <span class="kbd">Space</span> to Start/Stop
+        </div>
       </div>
-    </section>
+    </details>
 
     <!-- RIGHT: Session -->
     <section class="card" aria-label="Session">
@@ -227,8 +300,8 @@
       </div>
 
       <div class="row">
-        <label>Debug</label>
-        <pre id="debug" style="margin:0; padding:12px; background:#0b0f19; border-radius:12px; border:1px solid #1f2a3a; max-height:240px; overflow:auto"></pre>
+        <label>Debug Log</label>
+        <pre id="debug" style="margin:0; padding:12px; background:var(--c1); border-radius:12px; border:1px solid color-mix(in srgb, var(--c4) 10%, transparent); max-height:240px; overflow:auto"></pre>
       </div>
 
       <audio id="remote-audio" autoplay></audio>
@@ -255,6 +328,7 @@
     // ---------------------------
     class Settings {
       /** @type {string} */ voice = "Marin";
+      /** @type {string} */ voiceInstructions = "";
       /** @type {TurnMode} */ mode = "normal";
       threshold = 0.5;
       prefixMs = 300;
@@ -264,6 +338,7 @@
       toJSON() {
         return {
           voice: this.voice,
+          voiceInstructions: this.voiceInstructions,
           mode: this.mode,
           normal: { threshold: this.threshold, prefixMs: this.prefixMs, silenceMs: this.silenceMs },
           semantic: { eagerness: this.eagerness }
@@ -295,7 +370,6 @@
 
     // ---------------------------
     // Realtime Client (stub)
-    // Wire this to your Flask token endpoint for OpenAI Realtime
     // ---------------------------
     class RealtimeClient {
       /** @param {{settings: Settings, remoteAudioEl: HTMLAudioElement}} opts */
@@ -305,35 +379,13 @@
       }
       /** @type {RTCPeerConnection | null} */ pc = null;
 
-      /**
-       * Example shape for a WebRTC flow against your server that returns a
-       * pre-signed Realtime session token.
-       *
-       * Replace the fetch URL with your Flask backend route that calls
-       * OpenAI’s REST `v1/realtime/sessions` and returns the ephemeral token.
-       */
       async connect(stream) {
-        // --- get ephemeral token from your backend
-        // const tokenRes = await fetch("/api/realtime-token");
-        // const { client_secret } = await tokenRes.json();
-
-        // --- PeerConnection + tracks
         this.pc = new RTCPeerConnection();
         this.pc.ontrack = (e) => { this.remoteAudioEl.srcObject = e.streams[0]; };
         stream.getTracks().forEach(t => this.pc.addTrack(t, stream));
-
-        // --- Data channel for events (optional)
         this.pc.createDataChannel("oai-events");
-
-        // --- Create offer
         const offer = await this.pc.createOffer();
         await this.pc.setLocalDescription(offer);
-
-        // --- Send SDP to OpenAI Realtime over WebSocket or REST (server helps hide API key).
-        // This prototype leaves the actual signaling to your backend.
-        // await fetch("wss-or-rest-url", { body: JSON.stringify({ sdp: offer.sdp, ... }) })
-
-        // Return a dummy; your real flow sets remote description from API answer.
         return true;
       }
       async disconnect() {
@@ -342,8 +394,8 @@
         this.remoteAudioEl.srcObject = null;
       }
       applySettings() {
-        // Send model/voice/turn detection config to the Realtime session as needed.
-        // For example: dataChannel.send(JSON.stringify({ type:"session.update", ...this.settings.toJSON() }))
+        console.log("Applying settings:", this.settings.toJSON());
+        // e.g., dataChannel.send(JSON.stringify({ type:"session.update", ...this.settings.toJSON() }))
       }
     }
 
@@ -362,6 +414,7 @@
 
         this.bindThemeButtons();
         this.populateVoices();
+        this.bindVoiceInstructions();
         this.bindTurnControls();
         this.bindNormalInputs();
         this.bindSemanticInputs();
@@ -373,12 +426,14 @@
 
       // ---------- Theme
       bindThemeButtons() {
-        document.querySelectorAll('[data-theme]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const theme = btn.getAttribute('data-theme');
-            document.documentElement.setAttribute('data-theme', theme === 'default' ? '' : theme);
-            document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b===btn)));
-          });
+        const themeSwitcher = $('.theme-switcher');
+        themeSwitcher.addEventListener('click', (e) => {
+          if (!(e.target instanceof HTMLButtonElement)) return;
+          const btn = e.target;
+          const theme = btn.getAttribute('data-theme');
+          document.body.setAttribute('data-theme', theme);
+          themeSwitcher.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
         });
       }
 
@@ -390,22 +445,50 @@
         voiceSel.innerHTML = voices.map(v => `<option ${v===this.settings.voice?'selected':''}>${v}</option>`).join('');
         voiceSel.addEventListener('change', () => { this.settings.voice = voiceSel.value; this.client.applySettings(); this.log(`voice → ${this.settings.voice}`); });
       }
+      
+      // ---------- Voice Instructions
+      bindVoiceInstructions() {
+        /** @type {HTMLTextAreaElement} */
+        const instructionsEl = /** @type any */($('#voice-instructions'));
+        instructionsEl.addEventListener('input', () => {
+            this.settings.voiceInstructions = instructionsEl.value;
+            this.client.applySettings();
+            // Optional: log only on change/blur to avoid spamming the log
+        });
+        instructionsEl.addEventListener('change', () => this.log('instructions updated.'));
+      }
 
       // ---------- Turn detection
       bindTurnControls() {
-        const btnN = $('#mode-normal'), btnS = $('#mode-semantic'), btnD = $('#mode-disabled');
-        const set = (mode) => {
+        const segContainer = $('.seg');
+        const highlight = /** @type {HTMLElement} */(segContainer.querySelector('.seg-highlight'));
+        const buttons = segContainer.querySelectorAll('button');
+
+        const set = (mode, targetBtn) => {
           this.settings.mode = mode;
-          btnN.setAttribute('aria-pressed', String(mode==='normal'));
-          btnS.setAttribute('aria-pressed', String(mode==='semantic'));
-          btnD.setAttribute('aria-pressed', String(mode==='disabled'));
+          buttons.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+          targetBtn.setAttribute('aria-pressed', 'true');
+
+          const { width, left: containerLeft } = segContainer.getBoundingClientRect();
+          const { left: btnLeft, width: btnWidth } = targetBtn.getBoundingClientRect();
+          const offset = btnLeft - containerLeft;
+          highlight.style.width = `${btnWidth}px`;
+          highlight.style.transform = `translateX(${offset}px)`;
+
           this.renderPanels();
           this.client.applySettings();
           this.log(`mode → ${mode}`);
         };
-        btnN.addEventListener('click', () => set('normal'));
-        btnS.addEventListener('click', () => set('semantic'));
-        btnD.addEventListener('click', () => set('disabled'));
+
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.id.replace('mode-', '');
+            set(mode, btn);
+          });
+        });
+
+        // Initial position
+        set('normal', $('#mode-normal'));
       }
       renderPanels() {
         $('#normal-controls').classList.toggle('hidden', this.settings.mode!=='normal');
@@ -441,7 +524,7 @@
         const setLiveUI = (live) => {
           this.statusText.textContent = live ? 'Live' : 'Disconnected';
           this.statusDot.classList.toggle('live', live);
-          btnStart.textContent = live ? '⏹ Stop' : '▶️ Start';
+          btnStart.innerHTML = live ? '⏹️ Stop' : '▶️ Start';
           btnStart.setAttribute('aria-pressed', String(live));
         };
 
@@ -450,7 +533,7 @@
             await this.client.disconnect();
             this.mic.stop();
             setLiveUI(false);
-            this.log('stopped.');
+            this.log('Stopped.');
             return;
           }
           try {
@@ -458,7 +541,7 @@
             await this.client.connect(stream);
             setLiveUI(true);
             this.client.applySettings();
-            this.log('started (mic connected).');
+            this.log('Started (mic connected).');
           } catch (err) {
             this.log('⚠️ ' + (err?.message ?? err));
           }
@@ -467,21 +550,20 @@
         btnMute.addEventListener('click', () => {
           const next = !(btnMute.getAttribute('aria-pressed') === 'true');
           btnMute.setAttribute('aria-pressed', String(next));
-          btnMute.textContent = next ? '🔈 Unmute' : '🔇 Mute';
+          btnMute.innerHTML = next ? '🔈 Unmute' : '🔇 Mute';
           this.mic.setMuted(next);
-          this.log(next ? 'muted' : 'unmuted');
+          this.log(next ? 'Muted' : 'Unmuted');
         });
       }
 
       // ---------- Hotkeys
       bindHotkeys() {
         addEventListener('keydown', (e) => {
-          // Space: start/stop
-          if (e.code === 'Space' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+          if (e.target instanceof HTMLTextAreaElement) return; // Ignore hotkeys in textarea
+          if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) {
             e.preventDefault();
             $('#btn-start').click();
           }
-          // Ctrl/Cmd + M: mute
           if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'm')) {
             e.preventDefault();
             $('#btn-mute').click();

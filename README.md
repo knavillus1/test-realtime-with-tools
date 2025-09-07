@@ -14,7 +14,7 @@ A minimal scaffold with a Flask backend and a React + Vite + TypeScript frontend
 2. Start both servers:
    - `./startup.sh`
 3. Open the app:
-   - Visit `http://127.0.0.1:5173`
+   - Visit `http://127.0.0.1:5173/voice` (home `/` redirects to `/voice`)
 
 ## What It Does
 - Installs `uv` if not present
@@ -26,9 +26,7 @@ A minimal scaffold with a Flask backend and a React + Vite + TypeScript frontend
 - Traps Ctrl+C to gracefully stop both servers
 
 ## Verifying Integration
-- Backend direct: `curl -s http://127.0.0.1:5000/api/hello`
-- Via Vite proxy: `curl -s http://127.0.0.1:5173/api/hello`
-- UI: Visit `http://127.0.0.1:5173` and confirm the message renders
+- UI: Visit `http://127.0.0.1:5173/voice` (reloads on this route should work)
 - Optional helper: `bash scripts/verify.sh`
 
 ## Troubleshooting
@@ -44,4 +42,3 @@ A minimal scaffold with a Flask backend and a React + Vite + TypeScript frontend
 ## Notes
 - Windows is out of scope for this scaffold
 - This is a development setup; production builds/deployment are out of scope
-

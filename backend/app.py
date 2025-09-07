@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Flask, Blueprint, jsonify
+from flask import Flask, Blueprint
 import logging
 import os
 from pathlib import Path
@@ -15,17 +15,12 @@ load_dotenv(_BASE_DIR / ".env")
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 
-@api_bp.get("/hello")
-def hello() -> tuple[dict, int]:
-    return {"message": "Hello from Flask"}, 200
-
-
 def create_app() -> Flask:
     app = Flask(__name__)
 
     # Basic config for realtime tokens; values can be provided via env vars
     app.config.setdefault("OPENAI_API_KEY", os.environ.get("OPENAI_API_KEY"))
-    app.config.setdefault("REALTIME_MODEL", os.environ.get("REALTIME_MODEL", "gpt-4o-realtime-preview"))
+    app.config.setdefault("REALTIME_MODEL", os.environ.get("REALTIME_MODEL", "gpt-realtime"))
     app.config.setdefault("REALTIME_VOICE", os.environ.get("REALTIME_VOICE", "verse"))
     app.config.setdefault("REALTIME_TOKEN_TTL", int(os.environ.get("REALTIME_TOKEN_TTL", "50")))
 

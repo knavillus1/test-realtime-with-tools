@@ -1,5 +1,6 @@
 export * from "./webrtc";
 export * from "./audio";
+export * from "./session";
 
 /**
  * Quick usage:
@@ -14,4 +15,3 @@ export * from "./audio";
  * // ... audio plays via provided element or create your own sink and assign
  * await client.stop();
  */
-

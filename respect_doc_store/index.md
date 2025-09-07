@@ -61,23 +61,67 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 46,SACC-46,Error Handling and Minimal Logging,PASSED,false,PRD-23
 47,UACC-47,"Realtime Voice Smoke Test (Start/Stop, Mute/Unmute, Audio)",PASSED,false,PRD-23
 48,UACC-48,Backend Token Endpoint and Security Checks,PASSED,false,PRD-23
-49,PRD-49,"Realtime Voice UI Update (Remove Hello World, Static Voices, Style Instructions)",ACTIVE,true,
+49,PRD-49,"Realtime Voice UI Update (Remove Hello World, Static Voices, Style Instructions)",COMPLETED,true,
 50,ADR-50,UI Consolidation and Route Strategy,,false,PRD-49
 51,ADR-51,Configuration and Persistence (Static Voices + localStorage),,false,PRD-49
-52,REQ-52,Remove Hello‑World backend and frontend,NEW,false,PRD-49
-53,REQ-53,Chrome‑first support,NEW,false,PRD-49
-54,REQ-54,Voice UI route and landing,NEW,false,PRD-49
-55,REQ-55,Style instructions input,NEW,false,PRD-49
-56,REQ-56,Persist UI settings in localStorage,NEW,false,PRD-49
-57,REQ-57,Static voice list via bundled JSON,NEW,false,PRD-49
-58,REQ-58,Debug panel toggle; debug off by default,NEW,false,PRD-49
-59,REQ-59,Single theme with future flexibility,NEW,false,PRD-49
-60,REQ-60,No transcripts in UI,NEW,false,PRD-49
-61,REQ-61,Accessibility and hotkeys,NEW,false,PRD-49
-62,TASKPRD-62,Realtime Voice UI Update Tasks,ACTIVE,true,
-63,TASK-63,Remove Hello‑World backend and frontend,NEW,false,TASKPRD-62
-64,TASK-64,Voice UI route and landing,NEW,false,TASKPRD-62
-65,TASK-65,Style instructions input and wiring,NEW,false,TASKPRD-62
-66,TASK-66,Persist UI settings in localStorage,NEW,false,TASKPRD-62
-67,TASK-67,Static voice list via bundled JSON,NEW,false,TASKPRD-62
-68,TASK-68,"Debug toggle, single theme, no transcripts, a11y + hotkeys",NEW,false,TASKPRD-62
+52,REQ-52,Remove Hello‑World backend and frontend,COMPLETED,false,PRD-49
+53,REQ-53,Chrome‑first support,COMPLETED,false,PRD-49
+54,REQ-54,Voice UI route and landing,COMPLETED,false,PRD-49
+55,REQ-55,Style instructions input,COMPLETED,false,PRD-49
+56,REQ-56,Persist UI settings in localStorage,COMPLETED,false,PRD-49
+57,REQ-57,Static voice list via bundled JSON,COMPLETED,false,PRD-49
+58,REQ-58,Debug panel toggle; debug off by default,COMPLETED,false,PRD-49
+59,REQ-59,Single theme with future flexibility,COMPLETED,false,PRD-49
+60,REQ-60,No transcripts in UI,COMPLETED,false,PRD-49
+61,REQ-61,Accessibility and hotkeys,COMPLETED,false,PRD-49
+62,TASKPRD-62,Realtime Voice UI Update Tasks,COMPLETED,true,
+63,TASK-63,Remove Hello‑World backend and frontend,COMPLETED,false,TASKPRD-62
+64,TASK-64,Voice UI route and landing,COMPLETED,false,TASKPRD-62
+65,TASK-65,Style instructions input and wiring,COMPLETED,false,TASKPRD-62
+66,TASK-66,Persist UI settings in localStorage,COMPLETED,false,TASKPRD-62
+67,TASK-67,Static voice list via bundled JSON,COMPLETED,false,TASKPRD-62
+68,TASK-68,"Debug toggle, single theme, no transcripts, a11y + hotkeys",COMPLETED,false,TASKPRD-62
+69,SACC-69,Verify Hello-World removal (no /api/hello refs),PASSED,false,PRD-49
+70,SACC-70,Static voices JSON imported; no network fetch,PASSED,false,PRD-49
+71,UACC-71,Voice UI route at /voice; home shows voice,PASSED,false,PRD-49
+72,UACC-72,Style instructions applied and persisted,PASSED,false,PRD-49
+73,UACC-73,"Debug toggle, single theme, no transcripts, a11y + hotkeys",PASSED,false,PRD-49
+74,PRD-74,"Realtime Voice Phase 2 — True Realtime (WebRTC), Themes, Turn Detection",COMPLETED,true,
+75,ADR-75,Transport — WebRTC Realtime with Ephemeral Credentials,ACTIVE,false,PRD-74
+76,ADR-76,UI and Theme Strategy,ACTIVE,false,PRD-74
+77,ADR-77,Automatic Turn Detection Mapping,ACTIVE,false,PRD-74
+78,ADR-78,Voice Options and Instructions,ACTIVE,false,PRD-74
+79,ADR-79,Routing and Page Entry,ACTIVE,false,PRD-74
+80,ADR-80,Privacy and Debugging,ACTIVE,false,PRD-74
+81,REQ-81,WebRTC Realtime integration (full-duplex),COMPLETED,false,PRD-74
+82,REQ-82,Ephemeral token endpoint,COMPLETED,false,PRD-74
+83,REQ-83,Exact UI parity with design,COMPLETED,false,PRD-74
+84,REQ-84,"Theme switcher (Aurora, Sunset, Seafoam)",COMPLETED,false,PRD-74
+85,REQ-85,Automatic turn detection (Normal/Semantic/Disabled),COMPLETED,false,PRD-74
+86,REQ-86,Voice picker from bundled JSON,COMPLETED,false,PRD-74
+87,REQ-87,Voice instructions input and application,COMPLETED,false,PRD-74
+88,REQ-88,Persist all UI settings,COMPLETED,false,PRD-74
+89,REQ-89,Debug panel toggle; no transcripts,COMPLETED,false,PRD-74
+90,REQ-90,Accessibility and hotkeys,COMPLETED,false,PRD-74
+91,REQ-91,Routes,COMPLETED,false,PRD-74
+92,REQ-92,Acceptance environment — Chrome on macOS,COMPLETED,false,PRD-74
+93,TASKPRD-93,Realtime Voice Phase 2 Tasks,COMPLETED,true,
+94,TASK-94,Backend ephemeral token endpoint (GET) + compatibility,COMPLETED,false,TASKPRD-93
+95,TASK-95,WebRTC realtime integration (full-duplex) in client,COMPLETED,false,TASKPRD-93
+96,TASK-96,UI parity and routing per `ui_design.html`,COMPLETED,false,TASKPRD-93
+97,TASK-97,"Theme switcher (Aurora/default, Sunset, Seafoam) + persistence",COMPLETED,false,TASKPRD-93
+98,TASK-98,Automatic turn detection controls + session updates,COMPLETED,false,TASKPRD-93
+99,TASK-99,Voice selection and style instructions; debug panel; persistence,COMPLETED,false,TASKPRD-93
+100,TASK-100,Full layout and styling per UI prototype,COMPLETED,false,TASKPRD-93
+101,UACC-101,Realtime connection start/stop behaves correctly,PASSED,false,PRD-74
+102,UACC-102,Accessibility and hotkeys operate,PASSED,false,PRD-74
+103,UACC-103,Routes / and /voice load the UI,PASSED,false,PRD-74
+104,UACC-104,Acceptance verified in Chrome on macOS,PASSED,false,PRD-74
+105,UACC-105,Ephemeral token endpoint returns secure short-lived token,PASSED,false,PRD-74
+106,UACC-106,UI matches reference design exactly,PASSED,false,PRD-74
+107,UACC-107,Theme switcher works and persists,PASSED,false,PRD-74
+108,UACC-108,Turn detection modes function as specified,PASSED,false,PRD-74
+109,UACC-109,Voice picker loads from bundled JSON and defaults to Marin,PASSED,false,PRD-74
+110,UACC-110,Voice instructions apply to the session,PASSED,false,PRD-74
+111,UACC-111,All UI settings persist and restore,PASSED,false,PRD-74
+112,UACC-112,Debug panel toggles; no transcripts stored or shown,PASSED,false,PRD-74

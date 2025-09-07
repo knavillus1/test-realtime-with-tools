@@ -6,6 +6,6 @@ __all__ = [
 ]
 
 # Defaults can be overridden via Flask config or env vars
-DEFAULT_MODEL = "gpt-4o-realtime-preview"
+DEFAULT_MODEL = "gpt-realtime"
 DEFAULT_VOICE = "verse"
 

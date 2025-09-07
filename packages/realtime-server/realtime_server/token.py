@@ -25,6 +25,7 @@ def mint_ephemeral_realtime_token(
     api_key: str,
     model: str | None = None,
     voice: str | None = None,
+    instructions: str | None = None,
     ttl_seconds: int = 50,
     logger: Optional[logging.Logger] = None,
 ) -> Dict[str, Any]:
@@ -49,9 +50,12 @@ def mint_ephemeral_realtime_token(
     payload: Dict[str, Any] = {
         "model": model or DEFAULT_MODEL,
         # Some models accept a default voice for generated audio
-        "voice": voice or DEFAULT_VOICE,
+        "voice": (voice or DEFAULT_VOICE),
         # Note: Some API versions reject 'expires_in'; omit to use service default TTL
     }
+    # Provide system-level instructions when supplied (style/persona guidance)
+    if instructions:
+        payload["instructions"] = instructions
 
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=10)

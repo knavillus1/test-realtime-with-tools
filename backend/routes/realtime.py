@@ -31,7 +31,7 @@ def _get_config() -> Dict[str, Any]:
         or current_app.config.get("OPENAI_API_KEY"),
         "REALTIME_MODEL": os.environ.get("REALTIME_MODEL")
         or current_app.config.get("REALTIME_MODEL")
-        or "gpt-4o-realtime-preview",
+        or "gpt-realtime",
         "REALTIME_VOICE": os.environ.get("REALTIME_VOICE")
         or current_app.config.get("REALTIME_VOICE")
         or "verse",
@@ -44,40 +44,35 @@ def _get_config() -> Dict[str, Any]:
     return cfg
 
 
-@realtime_bp.post("/token")
-def mint_token():
-    cfg = _get_config()
+def _coerce_ttl(ttl_raw: Any, default_ttl: int) -> int:
+    """Parse and clamp TTL to a safe range. Service requires <60s; clamp to 59.
+
+    Also enforce a small sane lower bound to avoid zero/negative values.
+    """
+    try:
+        ttl_int = int(ttl_raw)
+    except Exception:
+        ttl_int = int(default_ttl)
+
+    if ttl_int > 59:
+        ttl_int = 59
+    if ttl_int < 5:
+        ttl_int = 5
+    return ttl_int
+
+
+def _mint_response(*, api_key: str, model: str, voice: str, instructions: str | None, ttl: int):
     logger = current_app.logger  # type: ignore[assignment]
-    # Allow body to override model/voice/ttl within safe bounds
-    try:
-        body = request.get_json(silent=True) or {}
-    except Exception:
-        body = {}
-
-    model = (body.get("model") or cfg["REALTIME_MODEL"]).strip()
-    voice = (body.get("voice") or cfg["REALTIME_VOICE"]).strip()
-    ttl = body.get("ttl") or cfg["REALTIME_TOKEN_TTL"]
-    try:
-        ttl_int = int(ttl)
-    except Exception:
-        ttl_int = cfg["REALTIME_TOKEN_TTL"]
-
-    api_key = cfg["OPENAI_API_KEY"]
-    if not api_key:
-        logger.warning("realtime.token.mint.missing_key")
-        # Do not reveal secret expectations to client
-        return jsonify({"error": "Server configuration incomplete"}), 503
-
     try:
         result = mint_ephemeral_realtime_token(
             api_key=api_key,
             model=model,
             voice=voice,
-            ttl_seconds=ttl_int,
+            instructions=instructions,
+            ttl_seconds=ttl,
             logger=logger,
         )
-    except TokenMintError as e:
-        # Avoid leaking sensitive details; use generic error
+    except TokenMintError:
         return jsonify({"error": "Unable to mint token"}), 502
 
     # Normalize response for the client SDK: expect { token, model, expires_at?, id? }
@@ -97,3 +92,65 @@ def mint_token():
         resp_body["id"] = result["id"]
 
     return jsonify(resp_body), 200
+
+
+@realtime_bp.post("/token")
+def mint_token():
+    cfg = _get_config()
+    logger = current_app.logger  # type: ignore[assignment]
+    # Allow body to override model/voice/ttl within safe bounds
+    try:
+        body = request.get_json(silent=True) or {}
+    except Exception:
+        body = {}
+
+    model = (body.get("model") or cfg["REALTIME_MODEL"]).strip()
+    # Normalize voice to lowercase to match OpenAI API expectations
+    voice = (body.get("voice") or cfg["REALTIME_VOICE"]).strip().lower()
+    # Optional style instructions passed through to session as system instructions
+    instructions = None
+    try:
+        _style = (body.get("style") or "").strip()
+        instructions = _style if _style else None
+    except Exception:
+        instructions = None
+    ttl_int = _coerce_ttl(body.get("ttl"), cfg["REALTIME_TOKEN_TTL"])
+
+    api_key = cfg["OPENAI_API_KEY"]
+    if not api_key:
+        logger.warning("realtime.token.mint.missing_key")
+        # Do not reveal secret expectations to client
+        return jsonify({"error": "Server configuration incomplete"}), 503
+    return _mint_response(
+        api_key=api_key, model=model, voice=voice, instructions=instructions, ttl=ttl_int
+    )
+
+
+@realtime_bp.get("/token")
+def mint_token_get():
+    """Primary endpoint for minting tokens via GET.
+
+    Accepts optional query params: model, voice, style, ttl
+    """
+    cfg = _get_config()
+    logger = current_app.logger  # type: ignore[assignment]
+
+    args = request.args or {}
+    model = (args.get("model") or cfg["REALTIME_MODEL"]).strip()
+    voice = (args.get("voice") or cfg["REALTIME_VOICE"]).strip().lower()
+    instructions = None
+    try:
+        _style = (args.get("style") or "").strip()
+        instructions = _style if _style else None
+    except Exception:
+        instructions = None
+    ttl_int = _coerce_ttl(args.get("ttl"), cfg["REALTIME_TOKEN_TTL"])
+
+    api_key = cfg["OPENAI_API_KEY"]
+    if not api_key:
+        logger.warning("realtime.token.mint.missing_key")
+        return jsonify({"error": "Server configuration incomplete"}), 503
+
+    return _mint_response(
+        api_key=api_key, model=model, voice=voice, instructions=instructions, ttl=ttl_int
+    )

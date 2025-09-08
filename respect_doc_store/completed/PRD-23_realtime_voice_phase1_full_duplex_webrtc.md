@@ -31,7 +31,7 @@ Implement Phase 1 of realtime voice interaction that allows a web user to connec
 ## Architecture
 
 ### ADR-24: Realtime Architecture and Packaging (WebRTC + Ephemeral Tokens)
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 We need low‑latency, full‑duplex voice interaction in the browser with a clean path to richer features later. The architecture must keep secret keys off the client, minimize coupling, and maintain clear package boundaries for future evolution.
 

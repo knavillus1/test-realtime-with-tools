@@ -34,9 +34,9 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 19,UACC-19,Environment targets and versions confirm,PASSED,false,PRD-1
 20,TASKPRD-20,Fix Vite dev proxy reachability via 127.0.0.1,COMPLETED,true,
 21,TASK-21,Ensure Vite is reachable at 127.0.0.1:5173 and proxies /api,COMPLETED,false,TASKPRD-20
-22,ASD-22,Greenfield Web App Scaffold Architecture Summary 2025-09-05,ACTIVE,true,
+22,ASD-22,Greenfield Web App Scaffold Architecture Summary 2025-09-05,REPLACED,true,
 23,PRD-23,Realtime Voice Phase 1 (Full‑Duplex WebRTC),COMPLETED,true,
-24,ADR-24,Realtime Architecture and Packaging (WebRTC + Ephemeral Tokens),ACTIVE,false,PRD-23
+24,ADR-24,Realtime Architecture and Packaging (WebRTC + Ephemeral Tokens),REPLACED,false,PRD-23
 25,REQ-25,Remote audio playback,COMPLETED,false,PRD-23
 26,REQ-26,Error handling and user feedback,COMPLETED,false,PRD-23
 27,REQ-27,Chrome‑first compatibility,COMPLETED,false,PRD-23
@@ -87,12 +87,12 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 72,UACC-72,Style instructions applied and persisted,PASSED,false,PRD-49
 73,UACC-73,"Debug toggle, single theme, no transcripts, a11y + hotkeys",PASSED,false,PRD-49
 74,PRD-74,"Realtime Voice Phase 2 — True Realtime (WebRTC), Themes, Turn Detection",COMPLETED,true,
-75,ADR-75,Transport — WebRTC Realtime with Ephemeral Credentials,ACTIVE,false,PRD-74
-76,ADR-76,UI and Theme Strategy,ACTIVE,false,PRD-74
-77,ADR-77,Automatic Turn Detection Mapping,ACTIVE,false,PRD-74
-78,ADR-78,Voice Options and Instructions,ACTIVE,false,PRD-74
-79,ADR-79,Routing and Page Entry,ACTIVE,false,PRD-74
-80,ADR-80,Privacy and Debugging,ACTIVE,false,PRD-74
+75,ADR-75,Transport — WebRTC Realtime with Ephemeral Credentials,REPLACED,false,PRD-74
+76,ADR-76,UI and Theme Strategy,REPLACED,false,PRD-74
+77,ADR-77,Automatic Turn Detection Mapping,REPLACED,false,PRD-74
+78,ADR-78,Voice Options and Instructions,REPLACED,false,PRD-74
+79,ADR-79,Routing and Page Entry,REPLACED,false,PRD-74
+80,ADR-80,Privacy and Debugging,REPLACED,false,PRD-74
 81,REQ-81,WebRTC Realtime integration (full-duplex),COMPLETED,false,PRD-74
 82,REQ-82,Ephemeral token endpoint,COMPLETED,false,PRD-74
 83,REQ-83,Exact UI parity with design,COMPLETED,false,PRD-74
@@ -125,3 +125,4 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 110,UACC-110,Voice instructions apply to the session,PASSED,false,PRD-74
 111,UACC-111,All UI settings persist and restore,PASSED,false,PRD-74
 112,UACC-112,Debug panel toggles; no transcripts stored or shown,PASSED,false,PRD-74
+113,ASD-113,Greenfield Web App Scaffold (Realtime Voice) Architecture Summary 2025-09-07,ACTIVE,true,

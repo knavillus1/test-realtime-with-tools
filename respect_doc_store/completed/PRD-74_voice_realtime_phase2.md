@@ -39,7 +39,7 @@ Deliver a true realtime voice experience using OpenAI’s Realtime API over WebR
 ## Architecture
 
 ### ADR-75: Transport — WebRTC Realtime with Ephemeral Credentials
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 Prior demos used the Responses API + SSE for downlink audio. We now need full-duplex, low-latency audio with barge-in and live parameter updates.
 
@@ -71,7 +71,7 @@ Provides lowest practical latency and full-duplex audio while keeping secrets of
 - Frontend: create `RTCPeerConnection`, attach mic tracks, create offer, complete handshake with OpenAI Realtime using the ephemeral token; bind `ontrack` to `<audio>`.
 - On settings change, send `session.update` via data channel/WebRTC to update session parameters.
 ### ADR-76: UI and Theme Strategy
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 The UI must match the provided HTML exactly and expose multiple themes.
 
@@ -93,7 +93,7 @@ Directly aligns with design and demo goals while maintaining a clean token-based
 - Theme IDs map to `data-theme` on `<body>`: `default`, `sunset`, `seafoam`.
 - Persist selection in `localStorage` and restore on load.
 ### ADR-77: Automatic Turn Detection Mapping
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 We must expose Normal, Semantic, and Disabled modes, with specific parameters, and wire them to the Realtime session.
 
@@ -111,7 +111,7 @@ We must expose Normal, Semantic, and Disabled modes, with specific parameters, a
   `{ mode: "normal"|"semantic"|"disabled", normal: { threshold, prefixMs, silenceMs }, semantic: { eagerness } }`.
 - Persist values and reapply after reconnects.
 ### ADR-78: Voice Options and Instructions
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 No backend endpoint lists voices; the UI must display a stable set and apply persona/style via instructions.
 
@@ -124,11 +124,11 @@ No backend endpoint lists voices; the UI must display a stable set and apply per
 - Namespace persisted settings under `voice.ui.v2.*`.
 - Use guidance from voice style addendum to craft default instructions.
 ### ADR-79: Routing and Page Entry
-`Status`: ACTIVE
+`Status`: REPLACED
 **Decision Outcome**
 - Keep the voice UI at `/voice`; `/` renders or redirects to the same view for a predictable entry point.
 ### ADR-80: Privacy and Debugging
-`Status`: ACTIVE
+`Status`: REPLACED
 **Decision Outcome**
 - No transcript UI. Provide a toggleable debug panel for ephemeral logs. Do not store content beyond transient logs in memory.
 

@@ -1,21 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createRealtimeClient, type RealtimeClient } from "@realtime-client/webrtc";
-import { buildSessionUpdate, sendSessionUpdate } from "@realtime-client/session";
+import { createRealtimeAgentClient, type AgentClient } from "../agents/realtime_agent";
 import { getPref, setPref } from "../state/ui_prefs";
 import voiceOptions from "../config/voice_options.json";
 import TurnDetectionControls, { type TurnPrefs } from "../ui/TurnDetectionControls";
+import CameraToggle from "../ui/CameraToggle";
+import McpToggle from "../ui/McpToggle";
 import DebugPanel from "../ui/DebugPanel";
 import "../theme.css";
+import { captureCameraFrame } from "../tools/capture_camera";
+import { mcpProxyStub } from "../tools/mcp_proxy_stub";
 
 export default function VoicePage() {
-  const [state, setState] = useState<ReturnType<RealtimeClient["getState"]>>("idle");
+  const [state, setState] = useState<ReturnType<AgentClient["getState"]>>("idle");
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
   const [theme, setTheme] = useState<string>(() => (getPref("theme") as string) ?? "default");
+  const [model, setModel] = useState<string>(() => (getPref("model") as string) ?? "gpt-realtime");
   const [voice, setVoice] = useState<string>(() => (getPref("voice") as string) ?? voiceOptions.default);
   const [styleText, setStyleText] = useState<string>(() => (getPref("styleText") as string) ?? "");
   const [debug, setDebug] = useState<boolean>(() => (getPref("debug") as boolean) ?? false);
-  const clientRef = useRef<RealtimeClient | null>(null);
+  const clientRef = useRef<AgentClient | null>(null);
+  const [lastEvent, setLastEvent] = useState<string>("");
+  const [capturing, setCapturing] = useState<boolean>(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -23,13 +29,17 @@ export default function VoicePage() {
   }, [theme]);
 
   const client = useMemo(() => {
-    const c = createRealtimeClient(
-      { tokenUrl: "/api/realtime/token", voice, style: styleText },
-      { onStateChange: (s) => setState(s), onError: (e) => setError(String(e)) }
+    const c = createRealtimeAgentClient(
+      { tokenUrl: "/api/realtime/token", model, voice, style: styleText },
+      {
+        onStateChange: (s) => setState(s),
+        onError: (e) => setError(String(e)),
+        onEvent: (type) => setLastEvent(type),
+      }
     );
     clientRef.current = c;
     return c;
-  }, [voice, styleText]);
+  }, [model, voice, styleText]);
 
   useEffect(() => { setMuted(clientRef.current?.isMuted() ?? false); }, [state]);
 
@@ -57,26 +67,54 @@ export default function VoicePage() {
   function onToggleMute() { if (clientRef.current?.isMuted()) { clientRef.current.unmute(); setMuted(false); } else { clientRef.current?.mute(); setMuted(true); } }
 
   function onTurnPrefsChange(p: TurnPrefs) {
-    const pc = clientRef.current?.getPeerConnection() ?? null;
-    const update = buildSessionUpdate({
-      mode: p.mode,
-      normal: p.mode === "normal" ? { threshold: p.threshold, prefixMs: p.prefixMs, silenceMs: p.silenceMs } : undefined,
-      semantic: p.mode === "semantic" ? { eagerness: p.eagerness } : undefined,
-    });
-    sendSessionUpdate(pc, update);
+    const td =
+      p.mode === "disabled"
+        ? { type: "none" }
+        : p.mode === "normal"
+        ? { type: "server_vad", threshold: p.threshold, prefixMs: p.prefixMs, silenceMs: p.silenceMs }
+        : { type: "server_vad", semantic: { eagerness: p.eagerness } };
+    clientRef.current?.update({ turnDetection: td });
   }
 
   function onVoiceChange(v: string) {
     setVoice(v);
     setPref("voice", v);
-    const pc = clientRef.current?.getPeerConnection() ?? null;
-    sendSessionUpdate(pc, buildSessionUpdate({ voice: v }));
+    clientRef.current?.update({ voice: v });
   }
   function onStyleChange(t: string) {
     setStyleText(t);
     setPref("styleText", t);
-    const pc = clientRef.current?.getPeerConnection() ?? null;
-    sendSessionUpdate(pc, buildSessionUpdate({ instructions: t }));
+    clientRef.current?.update({ instructions: t });
+  }
+  function onModelChange(m: string) {
+    setModel(m);
+    setPref("model", m);
+    clientRef.current?.update({ model: m });
+  }
+
+  function onCameraToggle(enabled: boolean) {
+    clientRef.current?.setTool("capture_camera", async () => {
+      if (!enabled) {
+        return { status: "denied", message: "Camera capture disabled by user" };
+      }
+      try {
+        setCapturing(true);
+        const result = await captureCameraFrame();
+        return result;
+      } finally {
+        // Briefly show indicator
+        setTimeout(() => setCapturing(false), 400);
+      }
+    });
+  }
+
+  function onMcpToggle(enabled: boolean, endpoint: string, token: string) {
+    // No network calls; register a stub tool when enabled
+    clientRef.current?.setTool("mcp_proxy", async (args: any) => {
+      if (!enabled) return { status: "disabled", message: "MCP tools are disabled" };
+      // Ignore endpoint/token; return stubbed response
+      return mcpProxyStub(args);
+    });
   }
 
   return (
@@ -96,6 +134,26 @@ export default function VoicePage() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="row">
+          <CameraToggle onChange={onCameraToggle} />
+          {capturing && <span style={{ marginLeft: 12, color: "#888" }}>📷 Capturing…</span>}
+        </div>
+
+        <div className="row">
+          <McpToggle onChange={onMcpToggle} />
+        </div>
+
+        <div className="row">
+          <label htmlFor="modelInput">Model</label>
+          <input
+            id="modelInput"
+            type="text"
+            aria-label="Model name"
+            value={model}
+            onChange={(e) => onModelChange((e.target as HTMLInputElement).value)}
+          />
         </div>
 
         <div className="row">
@@ -140,6 +198,9 @@ export default function VoicePage() {
         {error && <div style={{ color: "#ff9aa2", marginBottom: 12 }}>{error}</div>}
 
         <label>Debug Log</label>
+        {debug && lastEvent && (
+          <div style={{ color: "#888", fontSize: 12, marginBottom: 6 }}>Last event: {lastEvent}</div>
+        )}
         <DebugPanel visible={debug} />
         <label style={{ display: "inline-flex", gap: 6, alignItems: "center", marginTop: 8 }}>
           <input type="checkbox" checked={debug} onChange={(e) => { setDebug(e.target.checked); setPref("debug", e.target.checked); }} />

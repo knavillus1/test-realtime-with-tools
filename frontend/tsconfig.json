@@ -15,9 +15,7 @@
     "forceConsistentCasingInFileNames": true,
     "noUncheckedIndexedAccess": true,
     "baseUrl": ".",
-    "paths": {
-      "@realtime-client/*": ["../packages/realtime-client/src/*"]
-    }
+    "paths": {}
   },
   "include": [
     "src"

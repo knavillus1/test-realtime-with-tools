@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getPref, setPref } from "./state/ui_prefs";
 import voiceOptions from "./config/voice_options.json";
 import DebugPanel from "./ui/DebugPanel";
-import type { RealtimeClient, SessionState } from "@realtime-client/webrtc";
-import { createRealtimeClient } from "@realtime-client/webrtc";
+import type { AgentClient } from "./agents/realtime_agent";
+import { createRealtimeAgentClient } from "./agents/realtime_agent";
 
 type Props = {
   tokenUrl?: string;
@@ -13,22 +13,21 @@ type Props = {
 };
 
 export default function VoiceDemo(props: Props) {
-  const [state, setState] = useState<SessionState>("idle");
+  const [state, setState] = useState<ReturnType<AgentClient["getState"]>>("idle");
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
   // Initialize from localStorage (or provided prop) to avoid overwriting saved value on first mount
   const [styleText, setStyleText] = useState<string>(() => getPref("styleText") ?? (props.style ?? ""));
   const [voice, setVoice] = useState<string>(voiceOptions.default);
   const [debug, setDebug] = useState<boolean>(false);
-  const clientRef = useRef<RealtimeClient | null>(null);
+  const clientRef = useRef<AgentClient | null>(null);
 
   const client = useMemo(() => {
-    const c = createRealtimeClient(
+    const c = createRealtimeAgentClient(
       {
         tokenUrl: props.tokenUrl ?? "/api/realtime/token",
         model: props.model,
         voice: voice || props.voice,
-        // Apply current style text at session start
         style: styleText || props.style,
       },
       {

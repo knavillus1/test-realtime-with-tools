@@ -1,5 +1,5 @@
 # TASKPRD-131: Agents SDK Migration + Camera + MCP Tasks
-`Status`: ACTIVE
+`Status`: COMPLETED
 *Parent*: PRD-114: Migrate Realtime to TypeScript Agents SDK (WebRTC) + Camera Capture + MCP Toggle  
 
 ## Workspace Scope
@@ -66,7 +66,14 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 ## Implementation Tasks
 
 ### TASK-132: Integrate Agents SDK Realtime in frontend
-`Status`: NEW
+`Status`: COMPLETED
+[x] 132.1 Add @openai/agents dependency to frontend/package.json  
+[x] 132.2 Create frontend/src/agents/realtime_agent.ts with connect/start/stop/update APIs  
+[x] 132.3 Wire ephemeral token fetch to session.connect from /api/realtime/token  
+[x] 132.4 Replace legacy client usage in frontend/src/pages/Voice.tsx and bind events  
+[x] 132.5 Apply default turnDetection server_vad; support live session.update for model/voice/turns  
+[x] 132.6 Verify dev build and Chrome run; update vite proxy if needed; ensure no long‑lived keys  
+[x] 132.7 Remove legacy client imports from Voice.tsx (leave repo removal to TASK-136)  
 *Implements*: REQ-128,REQ-130,REQ-120,REQ-129  
 *Description*: Replace the custom browser realtime client with `@openai/agents` Realtime by creating a `RealtimeAgent` and `RealtimeSession`, connecting via backend‑minted ephemeral key, and wiring session events to the existing UI and debug panel.  
 *Acceptance Criteria*:
@@ -78,7 +85,12 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 *Reference*:
 - `respect_doc_store/guidance/typescript-agents-mpc.md`
 ### TASK-133: Voice/model controls and persistence
-`Status`: NEW
+`Status`: COMPLETED
+[x] 133.1 Add model preference to ui_prefs and persist default "gpt-realtime"  
+[x] 133.2 Add Model input in Voice page; show and edit current model  
+[x] 133.3 Pass model to agent config and support live session.update on change  
+[x] 133.4 Map turn detection controls to session.update; preserve existing behavior  
+[x] 133.5 Verify hotkeys and accessibility unchanged  
 *Implements*: REQ-129,REQ-120,REQ-126  
 *Description*: Keep the existing voice picker and model configuration functional with the Agents SDK; ensure changes apply via `session.update` when possible and persist across reloads using existing `localStorage` keys.  
 *Acceptance Criteria*:
@@ -88,7 +100,12 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 - `localStorage` keys remain stable; settings persist across reloads  
 - Hotkeys and accessibility behaviors unchanged
 ### TASK-134: Camera capture tool with explicit UI gating
-`Status`: NEW
+`Status`: COMPLETED
+[x] 134.1 Add allowCamera preference and CameraToggle UI component  
+[x] 134.2 Implement capture_camera tool (captureCameraFrame) returning PNG data URL + dims  
+[x] 134.3 Register capture_camera with session; when disabled, return { status: "denied" } without using camera  
+[x] 134.4 Show a brief visible indicator during capture  
+[x] 134.5 Ensure no server uploads; browser-only processing  
 *Implements*: REQ-121,REQ-122  
 *Description*: Implement a browser‑local tool `capture_camera` that returns a PNG data URL only when the user’s “Allow camera capture requests” toggle is on; otherwise return a denied result. Add a brief visible indicator during capture.  
 *Acceptance Criteria*:
@@ -98,7 +115,10 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 - When off: tool returns a denied result without touching the camera  
 - No image uploads to server; indicator visible when a capture occurs
 ### TASK-135: MCP tools enablement (stub only)
-`Status`: NEW
+`Status`: COMPLETED
+[x] 135.1 Add enableMcp preference and McpToggle UI with endpoint/token fields  
+[x] 135.2 Implement mcp_proxy stub tool that returns a stubbed message  
+[x] 135.3 Register stub when enabled; return { status: "disabled" } when off; no network calls  
 *Implements*: REQ-123  
 *Description*: Add an “Enable MCP tools” toggle and stub configuration fields (endpoint, token). Register a placeholder `mcp_proxy` tool that returns a stubbed message when enabled; no network calls performed.  
 *Acceptance Criteria*:
@@ -106,7 +126,12 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 - Enabling registers `mcp_proxy` stub; calls return `{ status: "stub" | "disabled", message }`  
 - Disabling removes the tool; no network requests are made
 ### TASK-136: Remove legacy realtime client and dead code
-`Status`: NEW
+`Status`: COMPLETED
+[x] 136.1 Replace all frontend imports/usages of legacy client with Agents SDK path  
+[x] 136.2 Remove tsconfig/vite alias for @realtime-client  
+[x] 136.3 Delete packages/realtime-client/ from repo  
+[x] 136.4 Verify no references remain via ripgrep  
+[x] 136.5 Ensure frontend builds and runs using only Agents SDK path  
 *Implements*: REQ-124,REQ-127  
 *Description*: Remove `packages/realtime-client/` and all references; update imports/usages across the frontend; prune obsolete scripts and codepaths revealed by the migration.  
 *Acceptance Criteria*:
@@ -115,7 +140,12 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 - Frontend builds and runs using only Agents SDK path  
 - Dev scripts and docs updated; no dead imports remain
 ### TASK-137: Security and acceptance verification
-`Status`: NEW
+`Status`: COMPLETED
+[x] 137.1 Verify frontend uses ephemeral token endpoint; no API keys in browser  
+[x] 137.2 Confirm backend clamps TTL < 60s and returns normalized payload  
+[x] 137.3 Ensure no transcript persistence or PII storage was added  
+[x] 137.4 Manual verification in Chrome on macOS (acceptance)
+[x] 137.5 Hotkeys and accessibility behaviors unchanged  
 *Implements*: REQ-125,REQ-130,REQ-126  
 *Description*: Verify ephemeral token usage and acceptance environment; ensure no transcript storage added and privacy posture maintained.  
 *Acceptance Criteria*:
@@ -123,5 +153,3 @@ Out of scope: Actual MCP server; production deploy; server‑side image storage/
 - Manual verification passes in Chrome on macOS  
 - No transcript persistence introduced; debug panel remains in‑memory  
 - Existing accessibility and hotkeys remain functional
-
-<!-- ReSpecT v0.1.0 -->

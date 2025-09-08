@@ -126,27 +126,36 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 111,UACC-111,All UI settings persist and restore,PASSED,false,PRD-74
 112,UACC-112,Debug panel toggles; no transcripts stored or shown,PASSED,false,PRD-74
 113,ASD-113,Greenfield Web App Scaffold (Realtime Voice) Architecture Summary 2025-09-07,ACTIVE,true,
-114,PRD-114,Migrate Realtime to TypeScript Agents SDK (WebRTC) + Camera Capture + MCP Toggle,ACTIVE,true,
+114,PRD-114,Migrate Realtime to TypeScript Agents SDK (WebRTC) + Camera Capture + MCP Toggle,TESTING,true,
 115,ADR-115,Realtime client migration to TypeScript Agents SDK,,false,PRD-114
 116,ADR-116,Ephemeral session keys via backend token endpoint,,false,PRD-114
 117,ADR-117,Camera capture tool and UI gating,,false,PRD-114
 118,ADR-118,MCP tools enablement (stub only),,false,PRD-114
 119,ADR-119,Remove legacy realtime client code,,false,PRD-114
-120,REQ-120,Turn detection defaults and updates,NEW,false,PRD-114
-121,REQ-121,Camera capture tool gated by UI toggle,NEW,false,PRD-114
-122,REQ-122,Camera privacy and UX,NEW,false,PRD-114
-123,REQ-123,MCP tools enablement (stub only),NEW,false,PRD-114
-124,REQ-124,Remove legacy realtime code,NEW,false,PRD-114
-125,REQ-125,Acceptance environment,NEW,false,PRD-114
-126,REQ-126,"Accessibility, persistence, and privacy unaffected",NEW,false,PRD-114
-127,REQ-127,Remove unused/deprecated codebase elements,NEW,false,PRD-114
-128,REQ-128,Replace browser realtime with Agents SDK,NEW,false,PRD-114
-129,REQ-129,Preserve voice selection and model choice,NEW,false,PRD-114
-130,REQ-130,Ephemeral token endpoint usage,NEW,false,PRD-114
-131,TASKPRD-131,Agents SDK Migration + Camera + MCP Tasks,ACTIVE,true,
-132,TASK-132,Integrate Agents SDK Realtime in frontend,NEW,false,TASKPRD-131
-133,TASK-133,Voice/model controls and persistence,NEW,false,TASKPRD-131
-134,TASK-134,Camera capture tool with explicit UI gating,NEW,false,TASKPRD-131
-135,TASK-135,MCP tools enablement (stub only),NEW,false,TASKPRD-131
-136,TASK-136,Remove legacy realtime client and dead code,NEW,false,TASKPRD-131
-137,TASK-137,Security and acceptance verification,NEW,false,TASKPRD-131
+120,REQ-120,Turn detection defaults and updates,TESTING,false,PRD-114
+121,REQ-121,Camera capture tool gated by UI toggle,TESTING,false,PRD-114
+122,REQ-122,Camera privacy and UX,TESTING,false,PRD-114
+123,REQ-123,MCP tools enablement (stub only),TESTING,false,PRD-114
+124,REQ-124,Remove legacy realtime code,TESTING,false,PRD-114
+125,REQ-125,Acceptance environment,TESTING,false,PRD-114
+126,REQ-126,"Accessibility, persistence, and privacy unaffected",TESTING,false,PRD-114
+127,REQ-127,Remove unused/deprecated codebase elements,TESTING,false,PRD-114
+128,REQ-128,Replace browser realtime with Agents SDK,TESTING,false,PRD-114
+129,REQ-129,Preserve voice selection and model choice,TESTING,false,PRD-114
+130,REQ-130,Ephemeral token endpoint usage,TESTING,false,PRD-114
+131,TASKPRD-131,Agents SDK Migration + Camera + MCP Tasks,COMPLETED,true,
+132,TASK-132,Integrate Agents SDK Realtime in frontend,COMPLETED,false,TASKPRD-131
+133,TASK-133,Voice/model controls and persistence,COMPLETED,false,TASKPRD-131
+134,TASK-134,Camera capture tool with explicit UI gating,COMPLETED,false,TASKPRD-131
+135,TASK-135,MCP tools enablement (stub only),COMPLETED,false,TASKPRD-131
+136,TASK-136,Remove legacy realtime client and dead code,COMPLETED,false,TASKPRD-131
+137,TASK-137,Security and acceptance verification,COMPLETED,false,TASKPRD-131
+138,SACC-138,Legacy realtime client fully removed,NEW,false,PRD-114
+139,SACC-139,Agents SDK integration and tools present,NEW,false,PRD-114
+140,SACC-140,Backend ephemeral token route and TTL enforcement,NEW,false,PRD-114
+141,SACC-141,No transcript persistence introduced,NEW,false,PRD-114
+142,UACC-142,Realtime session lifecycle; voice/model; turn detection,NEW,false,PRD-114
+143,UACC-143,Ephemeral token endpoint and TTL,NEW,false,PRD-114
+144,UACC-144,"Camera capture gating, indicator, and privacy",NEW,false,PRD-114
+145,UACC-145,MCP tools toggle (stub behavior),NEW,false,PRD-114
+146,UACC-146,"Acceptance environment, a11y, hotkeys, persistence, and transcripts",NEW,false,PRD-114

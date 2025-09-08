@@ -9,10 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      // Map tsconfig paths to Vite for dev-time resolution
-      "@realtime-client": path.resolve(__dirname, "../packages/realtime-client/src"),
-    },
+    alias: {},
   },
   server: {
     host: "127.0.0.1",

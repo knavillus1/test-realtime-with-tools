@@ -1,5 +1,10 @@
 export type UiPrefs = {
+  model: string | undefined;
   voice: string | undefined;
+  allowCamera: boolean | undefined;
+  enableMcp: boolean | undefined;
+  mcpEndpoint: string | undefined;
+  mcpToken: string | undefined;
   mode: string | undefined; // e.g., "server_vad" | "client_vad"
   threshold: number | undefined;
   prefixMs: number | undefined;
@@ -21,7 +26,7 @@ export function getPref<K extends keyof UiPrefs>(key: K): UiPrefs[K] {
   try {
     const raw = localStorage.getItem(k(key));
     if (raw == null) return undefined as UiPrefs[K];
-    if (key === "debug") return (raw === "true") as UiPrefs[K];
+    if (key === "debug" || key === "allowCamera" || key === "enableMcp") return (raw === "true") as UiPrefs[K];
     if (key === "threshold" || key === "prefixMs" || key === "silenceMs" || key === "eagerness") {
       const n = Number(raw);
       return (Number.isFinite(n) ? (n as any) : undefined) as UiPrefs[K];
@@ -50,7 +55,12 @@ export function setPref<K extends keyof UiPrefs>(key: K, value: UiPrefs[K]): voi
 
 export function loadPrefs(): UiPrefs {
   return {
+    model: getPref("model"),
     voice: getPref("voice"),
+    allowCamera: getPref("allowCamera"),
+    enableMcp: getPref("enableMcp"),
+    mcpEndpoint: getPref("mcpEndpoint"),
+    mcpToken: getPref("mcpToken"),
     mode: getPref("mode"),
     threshold: getPref("threshold"),
     prefixMs: getPref("prefixMs"),

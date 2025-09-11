@@ -68,3 +68,22 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 54,UACC-54,Startup and tests scripts operate,PASSED,false,PRD-30
 55,UACC-55,Documentation and discoverability,PASSED,false,PRD-30
 56,UACC-56,Dependencies and environment configuration present,PASSED,false,PRD-30
+57,PRD-57,Realtime Voice Debug Logging Toggle,COMPLETED,true,
+58,ADR-58,"UI-controlled, sanitized debug logging for Realtime Voice",ACTIVE,false,PRD-57
+59,REQ-59,UI debug toggle control,COMPLETED,false,PRD-57
+60,REQ-60,Client debug flag and structured logs,COMPLETED,false,PRD-57
+61,REQ-61,Redaction and safety,COMPLETED,false,PRD-57
+62,REQ-62,Default off and no persistence,COMPLETED,false,PRD-57
+63,REQ-63,Minimal performance impact when off,COMPLETED,false,PRD-57
+64,REQ-64,Documentation note,COMPLETED,false,PRD-57
+65,TASKPRD-65,Realtime Voice Debug Logging Tasks,COMPLETED,true,
+66,TASK-66,Add Debug toggle UI to Realtime Voice page,COMPLETED,false,TASKPRD-65
+67,TASK-67,Introduce structured logger with redaction policy,COMPLETED,false,TASKPRD-65
+68,TASK-68,Wire client debug flag and lifecycle logging,COMPLETED,false,TASKPRD-65
+69,TASK-69,Integrate UI toggle with client debug state,COMPLETED,false,TASKPRD-65
+70,TASK-70,Sanitize all sensitive logging points,COMPLETED,false,TASKPRD-65
+71,TASK-71,Update README with Debug toggle usage,COMPLETED,false,TASKPRD-65
+72,SACC-72,UI Debug Toggle visible and default-off,PASSED,false,PRD-57
+73,SACC-73,Client logging gated and lifecycle instrumentation present,PASSED,false,PRD-57
+74,SACC-74,Sensitive data never logged,PASSED,false,PRD-57
+75,SACC-75,README documents Debug toggle,PASSED,false,PRD-57

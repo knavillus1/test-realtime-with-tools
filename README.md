@@ -28,6 +28,12 @@ Notes:
 - Origin allowlist defaults to localhost dev ports; override via `ALLOWED_ORIGINS`.
 - Chrome/Safari require a user gesture to start audio playback; use the Start button.
 
+### Debug Logging (optional)
+- The `/realtime-voice` page includes a "Debug" checkbox to print structured logs to the browser console.
+- Categories: token fetch, getUserMedia, peer connection events (tracks, ontrack), SDP offer/answer lifecycle, mute toggles, and teardown.
+- Safety: tokens and raw SDP are never printed; logs include redacted placeholders or metadata only.
+- Default: Debug is OFF on page load and does not persist across reloads. Backend behavior is unchanged.
+
 ## Tests
 - Run all tests: `./run_tests.sh`
 - Backend: `pytest -q backend`

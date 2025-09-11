@@ -42,3 +42,25 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 27,SACC-27,Startup script is idempotent and graceful,PASSED,false,PRD-1
 28,SACC-28,Ports configurable via env,PASSED,false,PRD-1
 29,SACC-29,Minimal README present with quickstart,PASSED,false,PRD-1
+30,PRD-30,Realtime Voice Demo (WebRTC + Agents SDK),ACTIVE,true,
+31,ADR-31,Direct WebRTC browser connection using Agents SDK,,false,PRD-30
+32,ADR-32,Ephemeral token issuance via Flask endpoint,,false,PRD-30
+33,REQ-33,Dependency updates,NEW,false,PRD-30
+34,REQ-34,Update `startup.sh` as needed,NEW,false,PRD-30
+35,REQ-35,Unit tests and `run_tests.sh`,NEW,false,PRD-30
+36,REQ-36,"Cross‑browser behavior (Chrome, Safari)",NEW,false,PRD-30
+37,REQ-37,Minimal documentation,NEW,false,PRD-30
+38,REQ-38,Backend token endpoint `/api/realtime/token`,NEW,false,PRD-30
+39,REQ-39,Frontend route `/realtime-voice`,NEW,false,PRD-30
+40,REQ-40,Audio send/receive over WebRTC,NEW,false,PRD-30
+41,REQ-41,No persistence of user audio/data,NEW,false,PRD-30
+42,REQ-42,Backend module structure,NEW,false,PRD-30
+43,REQ-43,Frontend module structure,NEW,false,PRD-30
+44,REQ-44,Environment configuration and `.env.example`,NEW,false,PRD-30
+45,TASKPRD-45,Realtime Voice Demo Tasks,ACTIVE,true,
+46,TASK-46,Backend realtime blueprint and token service,NEW,false,TASKPRD-45
+47,TASK-47,Frontend realtime client and route,NEW,false,TASKPRD-45
+48,TASK-48,Dependencies and environment configuration,NEW,false,TASKPRD-45
+49,TASK-49,Update startup script for new demo,NEW,false,TASKPRD-45
+50,TASK-50,Tests and unified test runner,NEW,false,TASKPRD-45
+51,TASK-51,Documentation and discoverability,NEW,false,TASKPRD-45

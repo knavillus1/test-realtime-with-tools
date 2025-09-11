@@ -56,7 +56,11 @@ ensure_frontend_deps() {
 
 start_backend() {
   echo "==> Starting backend on :${BACKEND_PORT}"
-  BACKEND_PORT="${BACKEND_PORT}" python backend/app.py &
+  # Default allowlist to current dev frontend origins if not provided
+  local DEFAULT_ALLOWED="http://localhost:${FRONTEND_PORT},http://127.0.0.1:${FRONTEND_PORT}"
+  ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-${DEFAULT_ALLOWED}}" \
+    BACKEND_PORT="${BACKEND_PORT}" \
+    .venv/bin/python backend/app.py &
   BACKEND_PID=$!
   echo "==> Backend PID ${BACKEND_PID}"
 }
@@ -96,4 +100,3 @@ main() {
 }
 
 main "$@"
-

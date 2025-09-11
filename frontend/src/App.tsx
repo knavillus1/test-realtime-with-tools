@@ -9,8 +9,10 @@ export default function App() {
         <li>
           <Link to="/hello">Hello Demo</Link>
         </li>
+        <li>
+          <Link to="/realtime-voice">Realtime Voice</Link>
+        </li>
       </ul>
     </div>
   )
 }
-

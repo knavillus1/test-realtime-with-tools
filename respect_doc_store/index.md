@@ -87,3 +87,29 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 73,SACC-73,Client logging gated and lifecycle instrumentation present,PASSED,false,PRD-57
 74,SACC-74,Sensitive data never logged,PASSED,false,PRD-57
 75,SACC-75,README documents Debug toggle,PASSED,false,PRD-57
+76,PRD-76,Switch to gpt-realtime + Live Transcripts (User/Assistant),COMPLETED,true,
+77,ADR-77,Adopt `gpt-realtime` for browser realtime sessions,ACTIVE,false,PRD-76
+78,ADR-78,Capture transcripts via SDK-normalized events,ACTIVE,false,PRD-76
+79,ADR-79,Minimal transcript panel within `/realtime-voice`,ACTIVE,false,PRD-76
+80,REQ-80,Default realtime model is `gpt-realtime`,COMPLETED,false,PRD-76
+81,REQ-81,Enable user ASR and server VAD,COMPLETED,false,PRD-76
+82,REQ-82,Render live user transcripts,COMPLETED,false,PRD-76
+83,REQ-83,Render assistant captions (partials + final),COMPLETED,false,PRD-76
+84,REQ-84,Minimal transcript panel in `/realtime-voice`,COMPLETED,false,PRD-76
+85,REQ-85,No secrets or raw SDP in logs/UI,NEW,false,PRD-76
+86,REQ-86,Keep existing Start/Mute/Stop UX,COMPLETED,false,PRD-76
+87,REQ-87,Reuse ephemeral token endpoint,COMPLETED,false,PRD-76
+88,REQ-88,Chrome and Safari behavior,COMPLETED,false,PRD-76
+89,TASKPRD-89,gpt-realtime switch + live transcripts,COMPLETED,true,
+90,TASK-90,Backend default model => `gpt-realtime`,COMPLETED,false,TASKPRD-89
+91,TASK-91,Client session update for ASR + VAD,COMPLETED,false,TASKPRD-89
+92,TASK-92,Transcript parsing and event surface,COMPLETED,false,TASKPRD-89
+93,TASK-93,TranscriptPanel UI and route wiring,COMPLETED,false,TASKPRD-89
+94,TASK-94,Safety and redaction,COMPLETED,false,TASKPRD-89
+95,TASK-95,Chrome/Safari pass and README note,COMPLETED,false,TASKPRD-89
+96,SACC-96,Backend default model set to gpt-realtime,PASSED,false,PRD-76
+97,SACC-97,Client sends session.update for ASR + VAD,PASSED,false,PRD-76
+98,SACC-98,Transcript event parsing wired in client,PASSED,false,PRD-76
+99,SACC-99,TranscriptPanel UI exists and is used,PASSED,false,PRD-76
+100,SACC-100,Core controls remain (Start/Mute/Stop),PASSED,false,PRD-76
+101,SACC-101,Token endpoint path in use,PASSED,false,PRD-76

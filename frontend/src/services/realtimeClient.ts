@@ -29,6 +29,9 @@ export class RealtimeVoiceClient {
   private logger = createRealtimeLogger(false)
   private statsTimer: number | null = null
   private inboundDC: RTCDataChannel | null = null
+  private localDC: RTCDataChannel | null = null
+  private remoteDC: RTCDataChannel | null = null
+  private sessionUpdateRequested = false
   private usageReporter: ((responseId: string, usage: Usage) => void) | null = null
   private sessionTotals = {
     input_tokens: 0,
@@ -40,6 +43,8 @@ export class RealtimeVoiceClient {
     text_out: 0,
     cached_in: 0,
   }
+  private onUserTranscriptCb: ((update: { text: string; final: boolean }) => void) | null = null
+  private onAssistantTranscriptCb: ((update: { text: string; final: boolean }) => void) | null = null
 
   constructor(private tokenUrl: string = "/api/realtime/token") {}
 
@@ -133,6 +138,9 @@ export class RealtimeVoiceClient {
 
     // Start periodic stats logging when debug is enabled
     this.startStatsLogging()
+
+    // Request session transcription + VAD configuration once signaling is established
+    this.requestSessionUpdate()
   }
 
   toggleMute() {
@@ -229,8 +237,26 @@ export class RealtimeVoiceClient {
   }
 
   private attachDataChannel(ch: RTCDataChannel, origin: 'local' | 'remote') {
+    // Track channels distinctly for clarity
+    if (origin === 'local') {
+      this.localDC = ch
+    } else {
+      this.remoteDC = ch
+    }
     this.inboundDC = ch
-    ch.onopen = () => this.logger.info('dc:open', { label: ch.label, id: (ch as any).id, origin })
+    ch.onopen = () => {
+      this.logger.info('dc:open', { label: ch.label, id: (ch as any).id, origin })
+      // If we already requested session update, try to send now when local channel opens
+      if (origin === 'local' && this.sessionUpdateRequested) {
+        this.sendJSON({
+          type: 'session.update',
+          session: {
+            input_audio_transcription: { model: 'whisper-1' },
+            turn_detection: { type: 'server_vad' },
+          },
+        })
+      }
+    }
     ch.onmessage = (mev) => {
       try {
         if (typeof mev.data === 'string') {
@@ -242,6 +268,37 @@ export class RealtimeVoiceClient {
             const delta = obj && (obj.delta || obj.content || obj.response_delta)
             const size = typeof delta === 'string' ? delta.length : Array.isArray(delta) ? delta.length : (delta ? 1 : 0)
             this.logger.debug('dc:msg', { type, role, id, size })
+
+            // USER transcript partials/final (handle multiple event shapes)
+            if (/audio_transcription/.test(type)) {
+              const isDelta = /\.delta$/.test(type)
+              const isFinal = /(completed|done|final)$/.test(type) || /audio_transcription\.done$/.test(type)
+              // Try common fields in priority order
+              const candidate =
+                (isDelta ? (obj && (obj.delta || obj.partial)) : undefined) ||
+                obj?.transcript ||
+                obj?.item?.transcript ||
+                obj?.item?.content?.[0]?.transcript ||
+                obj?.item?.content?.find?.((c: any) => typeof c?.transcript === 'string')?.transcript ||
+                obj?.item?.content?.find?.((c: any) => typeof c?.text === 'string')?.text
+              if (typeof candidate === 'string' && this.onUserTranscriptCb) {
+                this.onUserTranscriptCb({ text: candidate, final: !!isFinal })
+              }
+            }
+
+            // ASSISTANT transcript partials/final
+            if (type === 'response.audio_transcript.delta') {
+              const d = obj && obj.delta
+              if (typeof d === 'string' && this.onAssistantTranscriptCb) {
+                this.onAssistantTranscriptCb({ text: d, final: false })
+              }
+            }
+            if (type === 'response.audio_transcript.done') {
+              const t = obj && obj.transcript
+              if (typeof t === 'string' && this.onAssistantTranscriptCb) {
+                this.onAssistantTranscriptCb({ text: t, final: true })
+              }
+            }
 
             if (type === 'response.completed' || type === 'response.done') {
               const respId = (obj && obj.response && obj.response.id) || id
@@ -264,6 +321,50 @@ export class RealtimeVoiceClient {
     }
     ch.onclose = () => this.logger.info('dc:close', { label: ch.label })
     ch.onerror = (e) => this.logger.error('dc:error', e)
+  }
+
+  private sendJSON(obj: any) {
+    try {
+      const ch = this.localDC
+      if (!ch) {
+        this.logger.warn('dc:send:missing_local_channel')
+        return
+      }
+      if (ch.readyState !== 'open') {
+        this.logger.warn('dc:send:not_open', { state: ch.readyState })
+        return
+      }
+      ch.send(JSON.stringify(obj))
+      this.logger.debug('dc:send:ok', { type: obj?.type })
+    } catch (e) {
+      this.logger.error('dc:send:error', e)
+    }
+  }
+
+  private requestSessionUpdate() {
+    this.sessionUpdateRequested = true
+    // Attempt immediate send if channel open, otherwise onopen handler will send
+    try {
+      if (this.localDC && this.localDC.readyState === 'open') {
+        this.sendJSON({
+          type: 'session.update',
+          session: {
+            input_audio_transcription: { model: 'whisper-1' },
+            turn_detection: { type: 'server_vad' },
+          },
+        })
+      }
+    } catch (e) {
+      this.logger.error('session.update:send:error', e)
+    }
+  }
+
+  // UI subscribes to transcript updates
+  onUserTranscript(fn: (update: { text: string; final: boolean }) => void) {
+    this.onUserTranscriptCb = fn
+  }
+  onAssistantTranscript(fn: (update: { text: string; final: boolean }) => void) {
+    this.onAssistantTranscriptCb = fn
   }
 
   private handleUsage(responseId: string, u: Usage) {

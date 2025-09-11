@@ -9,8 +9,8 @@ from typing import Any, Dict, Tuple
 
 DEFAULT_REALTIME_MODEL = os.environ.get(
     "OPENAI_REALTIME_MODEL",
-    # Keep generic; specific dated previews may change frequently
-    "gpt-4o-realtime-preview",
+    # Default to canonical realtime model; avoid dated previews
+    "gpt-realtime",
 )
 
 DEFAULT_API_BASE = os.environ.get("OPENAI_API_BASE", "https://api.openai.com")
@@ -88,4 +88,3 @@ def issue_ephemeral_session(
         raise TokenIssueError("Received already-expired token")
 
     return str(token), int(expires_at)
-

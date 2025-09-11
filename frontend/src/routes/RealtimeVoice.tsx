@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { RealtimeVoiceClient } from '../services/realtimeClient'
+import { ConversationBox, ConversationMessage } from '../components/ConversationBox'
 
 export default function RealtimeVoice() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -8,15 +9,36 @@ export default function RealtimeVoice() {
   const [muted, setMuted] = useState(false)
   const [debug, setDebug] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [messages, setMessages] = useState<ConversationMessage[]>([])
+  const [partialMsg, setPartialMsg] = useState<{ role: 'user' | 'assistant'; text: string } | null>(null)
 
   useEffect(() => {
     clientRef.current = new RealtimeVoiceClient('/api/realtime/token')
     // Ensure debug starts disabled
     ;(clientRef.current as any)?.setDebug?.(false)
+    // Wire transcript handlers
+    clientRef.current.onUserTranscript((u) => {
+      if (u.final) {
+        setMessages((prev) => [...prev, { role: 'user', text: u.text }])
+        setPartialMsg((p) => (p && p.role === 'user' ? null : p))
+      } else {
+        setPartialMsg({ role: 'user', text: u.text })
+      }
+    })
+    clientRef.current.onAssistantTranscript((a) => {
+      if (a.final) {
+        setMessages((prev) => [...prev, { role: 'assistant', text: a.text }])
+        setPartialMsg((p) => (p && p.role === 'assistant' ? null : p))
+      } else {
+        setPartialMsg({ role: 'assistant', text: a.text })
+      }
+    })
     return () => {
       clientRef.current?.stop()
       clientRef.current = null
       setDebug(false)
+      setMessages([])
+      setPartialMsg(null)
     }
   }, [])
 
@@ -46,6 +68,8 @@ export default function RealtimeVoice() {
     setStarted(false)
     setMuted(false)
     setDebug(false)
+    // Preserve transcript history; only clear partial in-progress captions
+    setPartialMsg(null)
   }
 
   return (
@@ -71,6 +95,14 @@ export default function RealtimeVoice() {
       </div>
       {error && <p style={{ color: 'crimson' }}>Error: {error}</p>}
       <audio ref={audioRef} autoPlay playsInline />
+      <ConversationBox
+        messages={messages}
+        partial={partialMsg || undefined}
+        onClear={() => {
+          setMessages([])
+          setPartialMsg(null)
+        }}
+      />
     </div>
   )
 }

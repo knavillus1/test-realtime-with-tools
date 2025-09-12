@@ -14,9 +14,9 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 ## Artifact Index
 
 1,PRD-1,Greenfield Flask + React/Vite/TS Scaffold,COMPLETED,true,
-2,ADR-2,Monorepo layout with split front/back dev servers,ACTIVE,false,PRD-1
-3,ADR-3,Dependency and environment management,ACTIVE,false,PRD-1
-4,ADR-4,Hello-world API and frontend route,ACTIVE,false,PRD-1
+2,ADR-2,Monorepo layout with split front/back dev servers,REPLACED,false,PRD-1
+3,ADR-3,Dependency and environment management,REPLACED,false,PRD-1
+4,ADR-4,Hello-world API and frontend route,REPLACED,false,PRD-1
 5,REQ-5,Idempotent startup script,COMPLETED,false,PRD-1
 6,REQ-6,Ports and configuration,COMPLETED,false,PRD-1
 7,REQ-7,Minimal documentation,COMPLETED,false,PRD-1
@@ -43,8 +43,8 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 28,SACC-28,Ports configurable via env,PASSED,false,PRD-1
 29,SACC-29,Minimal README present with quickstart,PASSED,false,PRD-1
 30,PRD-30,Realtime Voice Demo (WebRTC + Agents SDK),COMPLETED,true,
-31,ADR-31,Direct WebRTC browser connection using Agents SDK,ACTIVE,false,PRD-30
-32,ADR-32,Ephemeral token issuance via Flask endpoint,ACTIVE,false,PRD-30
+31,ADR-31,Direct WebRTC browser connection using Agents SDK,REPLACED,false,PRD-30
+32,ADR-32,Ephemeral token issuance via Flask endpoint,REPLACED,false,PRD-30
 33,REQ-33,Dependency updates,COMPLETED,false,PRD-30
 34,REQ-34,Update `startup.sh` as needed,COMPLETED,false,PRD-30
 35,REQ-35,Unit tests and `run_tests.sh`,COMPLETED,false,PRD-30
@@ -69,7 +69,7 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 55,UACC-55,Documentation and discoverability,PASSED,false,PRD-30
 56,UACC-56,Dependencies and environment configuration present,PASSED,false,PRD-30
 57,PRD-57,Realtime Voice Debug Logging Toggle,COMPLETED,true,
-58,ADR-58,"UI-controlled, sanitized debug logging for Realtime Voice",ACTIVE,false,PRD-57
+58,ADR-58,"UI-controlled, sanitized debug logging for Realtime Voice",REPLACED,false,PRD-57
 59,REQ-59,UI debug toggle control,COMPLETED,false,PRD-57
 60,REQ-60,Client debug flag and structured logs,COMPLETED,false,PRD-57
 61,REQ-61,Redaction and safety,COMPLETED,false,PRD-57
@@ -88,9 +88,9 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 74,SACC-74,Sensitive data never logged,PASSED,false,PRD-57
 75,SACC-75,README documents Debug toggle,PASSED,false,PRD-57
 76,PRD-76,Switch to gpt-realtime + Live Transcripts (User/Assistant),COMPLETED,true,
-77,ADR-77,Adopt `gpt-realtime` for browser realtime sessions,ACTIVE,false,PRD-76
-78,ADR-78,Capture transcripts via SDK-normalized events,ACTIVE,false,PRD-76
-79,ADR-79,Minimal transcript panel within `/realtime-voice`,ACTIVE,false,PRD-76
+77,ADR-77,Adopt `gpt-realtime` for browser realtime sessions,REPLACED,false,PRD-76
+78,ADR-78,Capture transcripts via SDK-normalized events,REPLACED,false,PRD-76
+79,ADR-79,Minimal transcript panel within `/realtime-voice`,REPLACED,false,PRD-76
 80,REQ-80,Default realtime model is `gpt-realtime`,COMPLETED,false,PRD-76
 81,REQ-81,Enable user ASR and server VAD,COMPLETED,false,PRD-76
 82,REQ-82,Render live user transcripts,COMPLETED,false,PRD-76
@@ -114,8 +114,8 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 100,SACC-100,Core controls remain (Start/Mute/Stop),PASSED,false,PRD-76
 101,SACC-101,Token endpoint path in use,PASSED,false,PRD-76
 102,PRD-102,Camera-Enabled Realtime Voice Agent,COMPLETED,true,
-103,ADR-103,Gate camera capabilities behind explicit opt-in,ACTIVE,false,PRD-102
-104,ADR-104,Implement camera capture tool with live preview,ACTIVE,false,PRD-102
+103,ADR-103,Gate camera capabilities behind explicit opt-in,REPLACED,false,PRD-102
+104,ADR-104,Implement camera capture tool with live preview,REPLACED,false,PRD-102
 105,REQ-105,Agent prompt and tool usage,COMPLETED,false,PRD-102
 106,REQ-106,Browser support and gesture requirements,COMPLETED,false,PRD-102
 107,REQ-107,No secrets in UI/logs,COMPLETED,false,PRD-102
@@ -138,3 +138,4 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 124,UACC-124,Most Recent Capture Display and Quality,PASSED,false,PRD-102
 125,UACC-125,Tool Exposure and Agent Instructions,PASSED,false,PRD-102
 126,UACC-126,Gesture and Browser Support,PASSED,false,PRD-102
+127,ASD-127,Test Realtime with Tools Architecture Summary 2025-09-12,ACTIVE,true,

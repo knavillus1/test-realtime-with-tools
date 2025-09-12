@@ -35,7 +35,7 @@ A minimal transcript panel will render streamed text for each side, labeled “U
 ## Architecture
 
 ### ADR-77: Adopt `gpt-realtime` for browser realtime sessions
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 The demo currently targets a preview model and/or fallback. We want the canonical realtime model and a clear, single default.
 
@@ -65,7 +65,7 @@ Aligns with SDK defaults and documentation; simplifies configuration and testing
 - Session connect targets `POST /v1/realtime?model=gpt-realtime` under the hood via SDK
 - Ephemeral key issuance remains server‑side; no key exposure in client code
 ### ADR-78: Capture transcripts via SDK-normalized events
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 We need to capture and render transcripts for both sides with minimal code and risk.
 
@@ -95,7 +95,7 @@ The SDK already normalizes transcript/caption events; fewer foot‑guns and bett
 - Use `session.on("transcript", ...)` for user ASR stream/finals  
 - Use `session.on("response", ...)` and related completion hooks for assistant text; if needed, surface partials
 ### ADR-79: Minimal transcript panel within `/realtime-voice`
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 Developers need to see what the user said and what the assistant said while audio is ongoing.
 

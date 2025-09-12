@@ -28,7 +28,7 @@ Implement a minimal browser-based realtime voice demo integrated into the existi
 ## Architecture
 
 ### ADR-31: Direct WebRTC browser connection using Agents SDK
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 We need a low-latency, browser-native audio path between the user’s mic and the OpenAI Realtime model for duplex audio without server proxying.
 
@@ -61,7 +61,7 @@ Choose (1) Direct WebRTC via Agents SDK with ephemeral tokens.
 - Use a Start button to request `getUserMedia` and initiate session
 - Play remote track via an `HTMLAudioElement`
 ### ADR-32: Ephemeral token issuance via Flask endpoint
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 The client must never receive a long‑lived API key. We need a minimal secure token issuance path.
 

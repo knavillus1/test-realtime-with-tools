@@ -31,7 +31,7 @@ Enable a realtime voice agent in the browser to optionally use the camera. Add a
 ## Architecture
 
 ### ADR-103: Gate camera capabilities behind explicit opt-in
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 Camera access requires clear consent and a simple control to disable at any time.
 
@@ -61,7 +61,7 @@ Reduces unintended prompts/permission requests; keeps UX explicit and safe.
 - Tie tool registration to a Camera Enabled toggle in `RealtimeVoice.tsx`  
 - If toggled off mid-session, remove the tool and stop video tracks
 ### ADR-104: Implement camera capture tool with live preview
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 The agent occasionally needs visual context. Captures should be fast, throttled, and displayed in the UI.
 

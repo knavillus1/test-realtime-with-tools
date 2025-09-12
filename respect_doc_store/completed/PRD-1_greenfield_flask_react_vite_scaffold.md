@@ -28,7 +28,7 @@ Scaffold a greenfield web application with a Flask backend and a React + Vite + 
 ## Architecture
 
 ### ADR-2: Monorepo layout with split front/back dev servers
-`Status`: ACTIVE
+`Status`: REPLACED
 *Context and Problem Statement*: We need a simple, developer-friendly layout to iterate quickly on a local-only prototype with separate frontend and backend concerns.
 *Decision Drivers*: Simplicity, fast iteration, clear separation of concerns, minimal tooling.
 *Considered Options*: (A) Monorepo with `backend/` and `frontend/` + concurrent servers, (B) Single server (Flask serves static SPA), (C) Multiple repos.
@@ -48,7 +48,7 @@ Scaffold a greenfield web application with a Flask backend and a React + Vite + 
 *Negative Consequences*: Not the most opinionated/project-structured setup; no lockfile unification across ecosystems.
 *Implementation Notes*: `startup.sh` ensures `uv` present (install if missing), creates/uses `.venv/`, installs Python deps, runs `npm install` in `frontend/` when needed.
 ### ADR-4: Hello-world API and frontend route
-`Status`: ACTIVE
+`Status`: REPLACED
 *Context and Problem Statement*: Provide an end-to-end “hello-world” to validate scaffolding and developer workflow.
 *Decision Drivers*: Minimal code; clear data flow; easy to confirm.
 *Considered Options*: (A) `/api/hello` returning JSON + `/hello` frontend route, (B) server-rendered page.

@@ -23,7 +23,7 @@ Add an optional debug toggle to the existing `/realtime-voice` page that, when e
 ## Architecture
 
 ### ADR-58: UI-controlled, sanitized debug logging for Realtime Voice
-`Status`: ACTIVE
+`Status`: REPLACED
 **Context and Problem Statement**
 Developers need clear visibility into the Realtime Voice session lifecycle (token fetch, media acquisition, peer connection events, SDP exchange, mute/stop) to diagnose issues. Existing page is intentionally minimal and silent.
 

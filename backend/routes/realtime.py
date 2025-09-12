@@ -6,22 +6,22 @@ import typing as t
 from urllib.parse import urlparse
 
 from flask import Blueprint, jsonify, request, current_app, Response
-
-# Import compatible with both package (tests) and script/dev execution
-try:  # Prefer relative when imported as backend package
-    from ..services import openai_tokens as ot  # type: ignore
-except Exception:  # Fallbacks for script execution or different sys.path
-    try:
-        import services.openai_tokens as ot  # type: ignore
-    except Exception:
-        import backend.services.openai_tokens as ot  # type: ignore
+from backend.services import openai_tokens as ot  # type: ignore
+from backend.utils.rate_limit import SlidingWindowLimiter  # type: ignore
 
 
 realtime_bp = Blueprint("realtime", __name__, url_prefix="/api/realtime")
 
 
-# Very lightweight, in-memory per-IP sliding window limiter
-_REQUEST_LOG: dict[str, list[float]] = {}
+# Sliding window limiter instance (parameters set by app on startup)
+_limiter = SlidingWindowLimiter(window_seconds=60, max_requests=10)
+
+
+def reset_rate_limiter(window_seconds: int | None = None, max_requests: int | None = None) -> None:
+    """Reset limiter state and optionally update parameters (used by app/tests)."""
+    _limiter.reset()
+    if window_seconds is not None or max_requests is not None:
+        _limiter.set_params(window_seconds=window_seconds, max_requests=max_requests)
 
 
 def _origin_from_request() -> str | None:
@@ -42,8 +42,15 @@ def _origin_from_request() -> str | None:
 
 def _is_origin_allowed(origin: str | None) -> bool:
     # Prefer app-configured allowlist captured at app creation time
-    cfg = (current_app.config.get("ALLOWED_ORIGINS") or "").strip()  # type: ignore[arg-type]
-    allowed = {o.strip() for o in cfg.split(",") if o.strip()}
+    cfg_obj = current_app.config.get("APP_CONFIG")
+    if cfg_obj is not None:
+        try:
+            allowed = set(getattr(cfg_obj, "ALLOWED_ORIGINS", []) or [])
+        except Exception:  # pragma: no cover - defensive
+            allowed = set()
+    else:
+        cfg = (current_app.config.get("ALLOWED_ORIGINS") or "").strip()  # type: ignore[arg-type]
+        allowed = {o.strip() for o in cfg.split(",") if o.strip()}
     # Sensible defaults for local dev if unset
     if not allowed:
         allowed = {
@@ -58,18 +65,18 @@ def _is_origin_allowed(origin: str | None) -> bool:
 
 
 def _rate_limited(ip: str) -> bool:
-    now = time.time()
-    window_seconds = int(current_app.config.get("REALTIME_RATE_WINDOW_SECONDS", 60))
-    max_requests = int(current_app.config.get("REALTIME_RATE_MAX_REQUESTS", 10))
-    window_start = now - window_seconds
-    arr = _REQUEST_LOG.setdefault(ip, [])
-    # drop old entries
-    while arr and arr[0] < window_start:
-        arr.pop(0)
-    if len(arr) >= max_requests:
-        return True
-    arr.append(now)
-    return False
+    cfg_obj = current_app.config.get("APP_CONFIG")
+    if cfg_obj is not None:
+        _limiter.set_params(
+            window_seconds=int(getattr(cfg_obj, "REALTIME_RATE_WINDOW_SECONDS", 60)),
+            max_requests=int(getattr(cfg_obj, "REALTIME_RATE_MAX_REQUESTS", 10)),
+        )
+    else:
+        _limiter.set_params(
+            window_seconds=int(current_app.config.get("REALTIME_RATE_WINDOW_SECONDS", 60)),
+            max_requests=int(current_app.config.get("REALTIME_RATE_MAX_REQUESTS", 10)),
+        )
+    return not _limiter.allow(ip)
 
 
 @realtime_bp.get("/token")

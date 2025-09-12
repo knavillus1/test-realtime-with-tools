@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
 from flask import Flask, jsonify
+
+# Allow running as either `python -m backend.app` or `python backend/app.py`
+# Without multi-path import fallbacks. When executed directly as a script,
+# ensure the repository root is on sys.path so `import backend.*` resolves.
+if __name__ == "__main__" and __package__ is None:  # pragma: no cover - execution mode shim
+    sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 
 def create_app() -> Flask:
@@ -22,56 +29,30 @@ def create_app() -> Flask:
 
     # Capture runtime configuration from environment at app creation time so
     # tests can vary behavior per app instance without depending on process-env
-    # during request handling.
-    app.config.setdefault("ALLOWED_ORIGINS", os.environ.get("ALLOWED_ORIGINS", ""))
-    app.config.setdefault(
-        "REALTIME_RATE_WINDOW_SECONDS", int(os.environ.get("REALTIME_RATE_WINDOW_SECONDS", "60"))
-    )
-    app.config.setdefault(
-        "REALTIME_RATE_MAX_REQUESTS", int(os.environ.get("REALTIME_RATE_MAX_REQUESTS", "10"))
-    )
+    # during request handling. Store a dataclass and mirror key values for
+    # compatibility with existing modules until fully migrated.
+    from backend.config import Config  # type: ignore
+    cfg = Config.from_env()
+    app.config["APP_CONFIG"] = cfg
+    app.config["ALLOWED_ORIGINS"] = ",".join(cfg.ALLOWED_ORIGINS)
+    app.config["REALTIME_RATE_WINDOW_SECONDS"] = cfg.REALTIME_RATE_WINDOW_SECONDS
+    app.config["REALTIME_RATE_MAX_REQUESTS"] = cfg.REALTIME_RATE_MAX_REQUESTS
 
     # Register demo blueprint (hello-world route)
-    try:
-        try:
-            # When imported as a package (tests)
-            from .demo import demo_bp  # type: ignore
-        except Exception:
-            try:
-                # When executed as a script from backend/ (dev)
-                from demo import demo_bp  # type: ignore
-            except Exception:
-                # Fallback if running with repo root on sys.path
-                from backend.demo import demo_bp  # type: ignore
-        app.register_blueprint(demo_bp)
-    except Exception as exc:  # pragma: no cover - defensive during early scaffold
-        # If import fails during partial scaffolding, continue serving health endpoint
-        # and surface the error in logs for developer visibility.
-        app.logger.debug("Failed to register demo blueprint: %s", exc)
+    from backend.demo import demo_bp  # type: ignore
+    app.register_blueprint(demo_bp)
 
     # Register realtime blueprint (ephemeral token issuance)
+    import backend.routes.realtime as _realtime_mod  # type: ignore
+    # Reset in-memory rate limiter for a fresh app instance (useful in tests)
     try:
-        try:
-            # Package import path (tests)
-            from .routes.realtime import realtime_bp  # type: ignore
-            from .routes import realtime as _realtime_mod  # type: ignore
-        except Exception:
-            try:
-                # Script execution path (dev)
-                from routes.realtime import realtime_bp  # type: ignore
-                import routes.realtime as _realtime_mod  # type: ignore
-            except Exception:
-                # Fallback from repo root
-                from backend.routes.realtime import realtime_bp  # type: ignore
-                import backend.routes.realtime as _realtime_mod  # type: ignore
-        # Reset in-memory rate limiter for a fresh app instance (useful in tests)
-        try:
-            _realtime_mod._REQUEST_LOG.clear()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-        app.register_blueprint(realtime_bp)
-    except Exception as exc:  # pragma: no cover - defensive during early scaffold
-        app.logger.debug("Failed to register realtime blueprint: %s", exc)
+        _realtime_mod.reset_rate_limiter(
+            window_seconds=cfg.REALTIME_RATE_WINDOW_SECONDS,
+            max_requests=cfg.REALTIME_RATE_MAX_REQUESTS,
+        )
+    except Exception:
+        pass
+    app.register_blueprint(_realtime_mod.realtime_bp)
 
     return app
 

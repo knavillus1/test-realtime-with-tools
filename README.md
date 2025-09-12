@@ -43,3 +43,17 @@ Notes:
 - Run all tests: `./run_tests.sh`
 - Backend: `pytest -q backend`
 - Frontend: `cd frontend && npx vitest run`
+
+## Backend Config
+- Config module: `backend/config.py` provides a `Config` dataclass loaded at app startup.
+- Fields:
+  - `ALLOWED_ORIGINS`: comma-separated list of allowed origins (e.g., `http://localhost:5173,http://127.0.0.1:5173`).
+  - `REALTIME_RATE_WINDOW_SECONDS`: sliding-window length in seconds (default `60`).
+  - `REALTIME_RATE_MAX_REQUESTS`: max requests per IP within the window (default `10`).
+  - `OPENAI_REALTIME_MODEL`: realtime model name (default `gpt-realtime`).
+  - `OPENAI_API_BASE`: API base URL (default `https://api.openai.com`).
+- Access: `create_app()` attaches the config object on `app.config["APP_CONFIG"]` and mirrors key values for compatibility.
+
+### CORS Policy (token route)
+- Response-specific allowlist: when the request origin is allowed, the response includes `Access-Control-Allow-Origin: <origin>` and `Vary: Origin`.
+- No credentials: wildcard with credentials is not used; use explicit allowlist via `ALLOWED_ORIGINS`.

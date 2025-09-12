@@ -17,18 +17,60 @@ export type CaptureOptions = {
   quality?: number // 0..1 when mime is image/jpeg
 }
 
-function hasImageCapture(): boolean {
-  // @ts-ignore runtime feature detect
-  return typeof (window as any).ImageCapture === 'function'
+function hasImageCaptureSupport(): boolean {
+  // Runtime feature detection for ImageCapture API and at least one capture method
+  const IC: any = (window as any).ImageCapture
+  if (typeof IC !== 'function') return false
+  const proto = IC && IC.prototype
+  return typeof proto?.grabFrame === 'function' || typeof proto?.takePhoto === 'function'
 }
 
-async function frameFromImageCapture(stream: MediaStream): Promise<ImageBitmap> {
+async function bmpFromBlob(blob: Blob): Promise<ImageBitmap | HTMLCanvasElement> {
+  // Prefer createImageBitmap when available
+  try {
+    // @ts-ignore createImageBitmap is widely supported in modern browsers
+    if (typeof (window as any).createImageBitmap === 'function') {
+      // @ts-ignore
+      return await (window as any).createImageBitmap(blob)
+    }
+  } catch {}
+  // Fallback: load into an <img> then draw to a canvas
+  return await new Promise<HTMLCanvasElement>((resolve, reject) => {
+    const url = URL.createObjectURL(blob)
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement('canvas')
+      const w = (img as any).naturalWidth || img.width
+      const h = (img as any).naturalHeight || img.height
+      c.width = w
+      c.height = h
+      const ctx = c.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      URL.revokeObjectURL(url)
+      resolve(c)
+    }
+    img.onerror = (e) => {
+      URL.revokeObjectURL(url)
+      reject(e)
+    }
+    img.src = url
+  })
+}
+
+async function frameFromImageCapture(stream: MediaStream): Promise<ImageBitmap | HTMLCanvasElement> {
   const tracks = stream.getVideoTracks()
   if (!tracks.length) throw new Error('No video track in stream')
   // @ts-ignore browser API
-  const ic = new (window as any).ImageCapture(tracks[0])
-  const bmp: ImageBitmap = await ic.grabFrame()
-  return bmp
+  const ic: any = new (window as any).ImageCapture(tracks[0])
+  if (typeof ic.grabFrame === 'function') {
+    const bmp: ImageBitmap = await ic.grabFrame()
+    return bmp
+  }
+  if (typeof ic.takePhoto === 'function') {
+    const blob: Blob = await ic.takePhoto()
+    return await bmpFromBlob(blob)
+  }
+  throw new Error('ImageCapture does not support grabFrame/takePhoto')
 }
 
 async function frameFromVideo(video: HTMLVideoElement): Promise<HTMLCanvasElement> {
@@ -45,10 +87,21 @@ async function frameFromVideo(video: HTMLVideoElement): Promise<HTMLCanvasElemen
   return c
 }
 
+function getSourceSize(src: ImageBitmap | HTMLCanvasElement): { width: number; height: number } {
+  // Both ImageBitmap and HTMLCanvasElement expose width/height
+  // Types narrowed here for clarity
+  // @ts-ignore runtime check sufficient
+  const w: number = (src as any).width
+  // @ts-ignore
+  const h: number = (src as any).height
+  return { width: w, height: h }
+}
+
 function downscaleToWidth(src: ImageBitmap | HTMLCanvasElement, targetWidth: number): HTMLCanvasElement {
-  const ratio = targetWidth / src.width
+  const { width, height } = getSourceSize(src)
+  const ratio = targetWidth / width
   const w = Math.max(1, Math.round(targetWidth))
-  const h = Math.max(1, Math.round(src.height * ratio))
+  const h = Math.max(1, Math.round(height * ratio))
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
@@ -64,19 +117,24 @@ export async function capture_camera(opts: CaptureOptions = {}): Promise<Capture
   const startedAt = Date.now()
   // Prefer stream + ImageCapture when available
   if (opts.stream) {
-    if (hasImageCapture()) {
-      const bmp = await frameFromImageCapture(opts.stream)
-      const c = downscaleToWidth(bmp, targetWidth)
-      const dataUrl = mime === 'image/jpeg' ? c.toDataURL('image/jpeg', quality) : c.toDataURL('image/png')
-      const res = { dataUrl, width: c.width, height: c.height, bytesApprox: Math.ceil((dataUrl.length * 3) / 4) }
-      if (opts.debug) console.info('[realtime] [info]', 'capture:result', { ms: Date.now() - startedAt, width: res.width, height: res.height, bytesApprox: res.bytesApprox })
-      return res
+    if (hasImageCaptureSupport()) {
+      try {
+        const bmp = await frameFromImageCapture(opts.stream)
+        const c = downscaleToWidth(bmp, targetWidth)
+        const dataUrl = mime === 'image/jpeg' ? c.toDataURL('image/jpeg', quality) : c.toDataURL('image/png')
+        const res = { dataUrl, width: c.width, height: c.height, bytesApprox: Math.ceil((dataUrl.length * 3) / 4) }
+        if (opts.debug) console.info('[realtime] [info]', 'capture:result', { ms: Date.now() - startedAt, width: res.width, height: res.height, bytesApprox: res.bytesApprox })
+        return res
+      } catch (e) {
+        if (opts.debug) console.warn('[realtime] [warn]', 'capture:imagecapture:fallback', e)
+      }
     }
     // Fallback: bind to a temporary video, draw to canvas
     const tmpVideo = document.createElement('video')
     tmpVideo.srcObject = opts.stream
     tmpVideo.playsInline = true
     tmpVideo.muted = true
+    // Ensure dimensions and a decoded frame
     try { await tmpVideo.play() } catch {}
     const frame = await frameFromVideo(tmpVideo)
     const ds = downscaleToWidth(frame, targetWidth)

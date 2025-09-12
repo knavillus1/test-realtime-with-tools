@@ -33,6 +33,14 @@ def make_app(monkeypatch, allowed_origins: str = "*"):
         from backend.app import create_app  # type: ignore
         app = create_app()
 
+        # Ensure rate limiter is reset per test for determinism
+        from backend.routes import realtime as realtime_mod  # type: ignore
+        cfg = app.config["APP_CONFIG"]
+        realtime_mod.reset_rate_limiter(
+            window_seconds=cfg.REALTIME_RATE_WINDOW_SECONDS,
+            max_requests=cfg.REALTIME_RATE_MAX_REQUESTS,
+        )
+
         # Monkeypatch token issuance to avoid network
         from backend.services import openai_tokens as ot  # type: ignore
 
@@ -51,6 +59,9 @@ def test_token_success_with_allowed_origin(monkeypatch):
     data = r.get_json()
     assert data and data.get("token") == "test_token"
     assert isinstance(data.get("expires_at"), int)
+    # CORS headers are response-specific and vary by origin
+    assert r.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
+    assert r.headers.get("Vary") == "Origin"
 
 
 def test_token_forbidden_origin(monkeypatch):
@@ -70,4 +81,3 @@ def test_rate_limited(monkeypatch):
         # Third should be limited
         r3 = client.get("/api/realtime/token", headers=h)
         assert r3.status_code == 429
-

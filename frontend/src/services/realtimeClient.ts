@@ -2,23 +2,11 @@
 // fetched from the backend. Falls back to plain WebRTC without requiring
 // external SDKs. The backend endpoint must return { token, model, api_base }.
 import { createRealtimeLogger } from './realtimeLogger'
-import { capture_camera } from '../tools/capture_camera'
+import { runCapture } from './tools/captureHandler'
+import type { Usage, TokenResponse } from './types'
+import { accumulateUsage } from './usage'
 
-// Usage metrics as reported by response.completed/done events
-export type Usage = {
-  input_tokens?: number
-  output_tokens?: number
-  total_tokens?: number
-  input_token_details?: { text_tokens?: number; audio_tokens?: number; cached_tokens?: number }
-  output_token_details?: { text_tokens?: number; audio_tokens?: number }
-}
-
-export type TokenResponse = {
-  token: string
-  model: string
-  api_base?: string
-  expires_at?: number
-}
+// Usage metrics and token response types are defined in ./types
 
 export class RealtimeVoiceClient {
   private pc: RTCPeerConnection | null = null
@@ -474,24 +462,9 @@ export class RealtimeVoiceClient {
           this.logger.warn('tool:capture:unavailable', { reason: 'no_source' })
           return
         }
-        let targetWidth = typeof args?.targetWidth === 'number' ? args.targetWidth : 640
-        let quality = 0.75
+        const targetWidth = typeof args?.targetWidth === 'number' ? args.targetWidth : 640
         this.logger.info('tool:capture:run', { targetWidth, via: video ? 'video' : 'stream' })
-        let res = await capture_camera({ video: video || undefined, stream: video ? undefined : stream || undefined, targetWidth, mime: 'image/jpeg', quality, debug: this.debugEnabled })
-        // Guard against DC max message size by reducing width/quality if needed for the image_url payload
-        const maxImageChars = 180_000 // conservative threshold for data channel message length
-        let attempts = 0
-        while (res.dataUrl.length > maxImageChars && attempts < 4) {
-          if (quality > 0.5) {
-            quality = Math.max(0.5, quality - 0.1)
-          } else {
-            const factor = 0.85
-            targetWidth = Math.max(320, Math.floor(res.width * factor))
-          }
-          this.logger.info('tool:capture:resize', { attempts: attempts + 1, nextWidth: targetWidth, nextQuality: quality, prevChars: res.dataUrl.length })
-          res = await capture_camera({ video: video || undefined, stream: video ? undefined : stream || undefined, targetWidth, mime: 'image/jpeg', quality, debug: this.debugEnabled })
-          attempts += 1
-        }
+        const res = await runCapture({ video, stream }, { targetWidth, mime: 'image/jpeg', quality: 0.75, debug: this.debugEnabled })
         // 1) Attach the image to the conversation as an input_image part
         this.logger.debug('conv.item.create:image')
         this.sendJSON({
@@ -539,19 +512,11 @@ export class RealtimeVoiceClient {
   }
 
   private handleUsage(responseId: string, u: Usage) {
-    const id = u.input_token_details || {}
-    const od = u.output_token_details || {}
-    // Accumulate session totals
-    this.sessionTotals.input_tokens += u.input_tokens ?? 0
-    this.sessionTotals.output_tokens += u.output_tokens ?? 0
     // Some runtimes may omit total_tokens; compute fallback
     const computedTotal = (u.input_tokens ?? 0) + (u.output_tokens ?? 0)
-    this.sessionTotals.total_tokens += u.total_tokens ?? computedTotal
-    this.sessionTotals.audio_in += (id as any).audio_tokens ?? 0
-    this.sessionTotals.text_in += (id as any).text_tokens ?? 0
-    this.sessionTotals.cached_in += (id as any).cached_tokens ?? 0
-    this.sessionTotals.audio_out += (od as any).audio_tokens ?? 0
-    this.sessionTotals.text_out += (od as any).text_tokens ?? 0
+    if (u.total_tokens == null) u.total_tokens = computedTotal
+    // Accumulate session totals via helper
+    accumulateUsage(this.sessionTotals as any, u)
 
     this.logger.info('usage:response', {
       responseId,
@@ -559,15 +524,8 @@ export class RealtimeVoiceClient {
         input_tokens: u.input_tokens ?? 0,
         output_tokens: u.output_tokens ?? 0,
         total_tokens: u.total_tokens ?? computedTotal,
-        input_token_details: {
-          text_tokens: (id as any).text_tokens ?? 0,
-          audio_tokens: (id as any).audio_tokens ?? 0,
-          cached_tokens: (id as any).cached_tokens ?? 0,
-        },
-        output_token_details: {
-          text_tokens: (od as any).text_tokens ?? 0,
-          audio_tokens: (od as any).audio_tokens ?? 0,
-        },
+        input_token_details: u.input_token_details || {},
+        output_token_details: u.output_token_details || {},
       },
     })
     this.logger.info('usage:session_totals', { ...this.sessionTotals })

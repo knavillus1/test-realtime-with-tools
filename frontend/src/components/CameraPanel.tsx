@@ -11,9 +11,10 @@ type Props = {
   onPermissionChange?: (p: CameraPermission) => void
   onCapture?: (dataUrl: string) => void
   onSourceAvailable?: (src: { getVideo: () => HTMLVideoElement | null; getStream: () => MediaStream | null }) => void
+  variant?: 'full' | 'preview'
 }
 
-export function CameraPanel({ enabled, latestCapture, debug, onPermissionChange, onCapture, onSourceAvailable }: Props) {
+export function CameraPanel({ enabled, latestCapture, debug, onPermissionChange, onCapture, onSourceAvailable, variant = 'full' }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const [permission, setPermission] = useState<CameraPermission>('prompt')
@@ -173,6 +174,11 @@ export function CameraPanel({ enabled, latestCapture, debug, onPermissionChange,
     if (permission === 'unavailable') return <p style={{ color: 'crimson' }}>Camera unavailable on this device/browser.</p>
     if (permission === 'error') return <p style={{ color: 'crimson' }}>Camera error{err ? `: ${err}` : ''}</p>
     return null
+  }
+
+  if (variant === 'preview') {
+    // Minimal render: only the live <video>. Parent container provides styling.
+    return <video ref={videoRef} autoPlay playsInline style={{ width: '100%', height: 320, background: '#000' }} />
   }
 
   return (

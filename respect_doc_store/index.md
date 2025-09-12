@@ -171,3 +171,27 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 157,UACC-157,Dev environment ready and tests runnable,PASSED,false,PRD-128
 158,UACC-158,Documentation reflects config and CORS policy,PASSED,false,PRD-128
 159,ASD-159,Test Realtime with Tools Architecture Summary 2025-09-12,ACTIVE,true,
+160,PRD-160,Realtime Voice UI Styling and Layout (Ableton-style),COMPLETED,true,
+161,ADR-161,Styling and Theming Architecture for Realtime Voice,ACTIVE,false,PRD-160
+162,REQ-162,Theme switching and persistence,COMPLETED,false,PRD-160
+163,REQ-163,Styling system and stylesheet,COMPLETED,false,PRD-160
+164,REQ-164,Accessibility and semantics,COMPLETED,false,PRD-160
+165,REQ-165,Non-functional constraints,COMPLETED,false,PRD-160
+166,REQ-166,Out of scope (first pass),COMPLETED,false,PRD-160
+167,REQ-167,Topbar controls and brand,COMPLETED,false,PRD-160
+168,REQ-168,Camera enabled and Debug toggles,COMPLETED,false,PRD-160
+169,REQ-169,Two-column layout with sidebar,COMPLETED,false,PRD-160
+170,REQ-170,Controls panel with session status,COMPLETED,false,PRD-160
+171,REQ-171,Camera panel (live + capture),COMPLETED,false,PRD-160
+172,REQ-172,Transcript panel with composer,COMPLETED,false,PRD-160
+173,REQ-173,"Meter panels (Mic, Connection, Tokens)",COMPLETED,false,PRD-160
+174,TASKPRD-174,Realtime Voice UI Styling Tasks,COMPLETED,true,
+175,TASK-175,Add route stylesheet and theme system,COMPLETED,false,TASKPRD-174
+176,TASK-176,Implement topbar controls and toggles,COMPLETED,false,TASKPRD-174
+177,TASK-177,Sidebar and responsive two-column layout,COMPLETED,false,TASKPRD-174
+178,TASK-178,Controls and Transcript panels,COMPLETED,false,TASKPRD-174
+179,TASK-179,Camera panels and capture workflow,COMPLETED,false,TASKPRD-174
+180,TASK-180,Meters section (mic/connection/tokens),COMPLETED,false,TASKPRD-174
+181,SACC-181,Styling + Theme System Validation,PASSED,false,PRD-160
+182,SACC-182,Layout + Sidebar + Controls,PASSED,false,PRD-160
+183,SACC-183,Camera + Transcript + Meters,PASSED,false,PRD-160

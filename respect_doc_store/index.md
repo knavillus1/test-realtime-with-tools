@@ -139,3 +139,30 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 125,UACC-125,Tool Exposure and Agent Instructions,PASSED,false,PRD-102
 126,UACC-126,Gesture and Browser Support,PASSED,false,PRD-102
 127,ASD-127,Test Realtime with Tools Architecture Summary 2025-09-12,ACTIVE,true,
+128,PRD-128,Architecture Review and Refactor Plan,ACTIVE,true,
+129,ADR-129,Backend import structure as a proper package,,false,PRD-128
+130,ADR-130,Centralized runtime configuration module,,false,PRD-128
+131,ADR-131,"Extract lightweight, testable rate limiter utility",,false,PRD-128
+132,ADR-132,Keep stdlib HTTP for tokens with retries/injection,,false,PRD-128
+133,ADR-133,"CORS policy remains response-specific, no credentials",,false,PRD-128
+134,ADR-134,Modularize RealtimeVoiceClient into focused units,,false,PRD-128
+135,ADR-135,Clarify DataChannel roles and send path,,false,PRD-128
+136,ADR-136,Event parsing router for DC messages,,false,PRD-128
+137,REQ-137,Package backend and clean imports,NEW,false,PRD-128
+138,REQ-138,Central config module with env parsing,NEW,false,PRD-128
+139,REQ-139,Rate limiter utility and tests,NEW,false,PRD-128
+140,REQ-140,Token HTTP layer with retry and DI,NEW,false,PRD-128
+141,REQ-141,Document CORS allowlist policy,NEW,false,PRD-128
+142,REQ-142,Split realtime client into modules,NEW,false,PRD-128
+143,REQ-143,DC event router with normalized shapes,NEW,false,PRD-128
+144,REQ-144,Tool call handler module for camera capture,NEW,false,PRD-128
+145,REQ-145,Clarify DC send path and state gating,NEW,false,PRD-128
+146,REQ-146,Expand frontend unit tests,NEW,false,PRD-128
+147,REQ-147,Documentation updates,NEW,false,PRD-128
+148,TASKPRD-148,Architecture Refactor Implementation Tasks,ACTIVE,true,
+149,TASK-149,Package backend and clean imports,NEW,false,TASKPRD-148
+150,TASK-150,Centralized runtime configuration module,NEW,false,TASKPRD-148
+151,TASK-151,Extract rate limiter utility and integrate,NEW,false,TASKPRD-148
+152,TASK-152,Token HTTP layer with retry and DI,NEW,false,TASKPRD-148
+153,TASK-153,Split frontend Realtime client into modules,NEW,false,TASKPRD-148
+154,TASK-154,"DC event router, send gating, and camera handler",NEW,false,TASKPRD-148

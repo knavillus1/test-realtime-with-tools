@@ -113,3 +113,28 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 99,SACC-99,TranscriptPanel UI exists and is used,PASSED,false,PRD-76
 100,SACC-100,Core controls remain (Start/Mute/Stop),PASSED,false,PRD-76
 101,SACC-101,Token endpoint path in use,PASSED,false,PRD-76
+102,PRD-102,Camera-Enabled Realtime Voice Agent,COMPLETED,true,
+103,ADR-103,Gate camera capabilities behind explicit opt-in,ACTIVE,false,PRD-102
+104,ADR-104,Implement camera capture tool with live preview,ACTIVE,false,PRD-102
+105,REQ-105,Agent prompt and tool usage,COMPLETED,false,PRD-102
+106,REQ-106,Browser support and gesture requirements,COMPLETED,false,PRD-102
+107,REQ-107,No secrets in UI/logs,COMPLETED,false,PRD-102
+108,REQ-108,Camera enable toggle in UI,COMPLETED,false,PRD-102
+109,REQ-109,Expose camera tool only when enabled,COMPLETED,false,PRD-102
+110,REQ-110,Live preview while camera is enabled,COMPLETED,false,PRD-102
+111,REQ-111,Display last captured image,COMPLETED,false,PRD-102
+112,REQ-112,Structured debug logging (redacted),COMPLETED,false,PRD-102
+113,REQ-113,Capture quality and throttling,COMPLETED,false,PRD-102
+114,REQ-114,Graceful handling of denied permission,COMPLETED,false,PRD-102
+115,TASKPRD-115,Camera-Enabled Realtime Tasks,COMPLETED,true,
+116,TASK-116,Add Camera Enabled toggle and panel UI,COMPLETED,false,TASKPRD-115
+117,TASK-117,Implement `capture_camera` tool (browser),COMPLETED,false,TASKPRD-115
+118,TASK-118,Gate tool registration and session wiring,COMPLETED,false,TASKPRD-115
+119,TASK-119,Structured debug logging with redaction,COMPLETED,false,TASKPRD-115
+120,TASK-120,Permission and gesture handling,COMPLETED,false,TASKPRD-115
+121,TASK-121,Throttling and capture quality controls,COMPLETED,false,TASKPRD-115
+122,SACC-122,Structured Logging Redaction,PASSED,false,PRD-102
+123,UACC-123,Enable Camera and Permission Handling,PASSED,false,PRD-102
+124,UACC-124,Most Recent Capture Display and Quality,PASSED,false,PRD-102
+125,UACC-125,Tool Exposure and Agent Instructions,PASSED,false,PRD-102
+126,UACC-126,Gesture and Browser Support,PASSED,false,PRD-102

@@ -2,6 +2,7 @@
 // fetched from the backend. Falls back to plain WebRTC without requiring
 // external SDKs. The backend endpoint must return { token, model, api_base }.
 import { createRealtimeLogger } from './realtimeLogger'
+import { capture_camera } from '../tools/capture_camera'
 
 // Usage metrics as reported by response.completed/done events
 export type Usage = {
@@ -32,6 +33,9 @@ export class RealtimeVoiceClient {
   private localDC: RTCDataChannel | null = null
   private remoteDC: RTCDataChannel | null = null
   private sessionUpdateRequested = false
+  private pendingSessionConfig: any | null = null
+  private cameraEnabled = false
+  private baseInstructions = 'You are a realtime voice assistant.'
   private usageReporter: ((responseId: string, usage: Usage) => void) | null = null
   private sessionTotals = {
     input_tokens: 0,
@@ -45,6 +49,9 @@ export class RealtimeVoiceClient {
   }
   private onUserTranscriptCb: ((update: { text: string; final: boolean }) => void) | null = null
   private onAssistantTranscriptCb: ((update: { text: string; final: boolean }) => void) | null = null
+  private onCaptureCb: ((dataUrl: string) => void) | null = null
+  private cameraSource: { getVideo?: () => HTMLVideoElement | null; getStream?: () => MediaStream | null } | null = null
+  private pendingToolCalls: Record<string, { name?: string; args: string }> = {}
 
   constructor(private tokenUrl: string = "/api/realtime/token") {}
 
@@ -139,7 +146,7 @@ export class RealtimeVoiceClient {
     // Start periodic stats logging when debug is enabled
     this.startStatsLogging()
 
-    // Request session transcription + VAD configuration once signaling is established
+    // Request initial session configuration once signaling is established
     this.requestSessionUpdate()
   }
 
@@ -248,12 +255,16 @@ export class RealtimeVoiceClient {
       this.logger.info('dc:open', { label: ch.label, id: (ch as any).id, origin })
       // If we already requested session update, try to send now when local channel opens
       if (origin === 'local' && this.sessionUpdateRequested) {
+        const sessionCfg = this.buildSessionConfig()
+        this.logger.info('session.update:send', {
+          tools: (sessionCfg.tools && (sessionCfg.tools as any[]).map((t: any) => t?.name)) || [],
+          tool_choice: (sessionCfg as any).tool_choice,
+          instructions_len: (sessionCfg as any).instructions?.length || 0,
+          instructions_snippet: ((sessionCfg as any).instructions || '').slice(0, 160),
+        })
         this.sendJSON({
           type: 'session.update',
-          session: {
-            input_audio_transcription: { model: 'whisper-1' },
-            turn_detection: { type: 'server_vad' },
-          },
+          session: sessionCfg,
         })
       }
     }
@@ -268,6 +279,38 @@ export class RealtimeVoiceClient {
             const delta = obj && (obj.delta || obj.content || obj.response_delta)
             const size = typeof delta === 'string' ? delta.length : Array.isArray(delta) ? delta.length : (delta ? 1 : 0)
             this.logger.debug('dc:msg', { type, role, id, size })
+
+            // Tool/function call argument streaming (common Realtime event shapes)
+            if (/(tool|function_call)/.test(type)) {
+              this.logger.debug('tool:event', { type })
+            }
+            if (/function_call.*arguments\.delta|tool_call.*arguments\.delta/.test(type)) {
+              const callId = (obj && (obj.id || obj.tool_call_id || obj.call_id)) as string
+              const name = (obj && (obj.name || obj.tool_name)) as string | undefined
+              const chunk: string = (obj && (obj.delta || obj.arguments_delta || obj.arguments || '')) || ''
+              if (callId) {
+                const rec = (this.pendingToolCalls[callId] = this.pendingToolCalls[callId] || { name: undefined, args: '' })
+                if (name) rec.name = rec.name || name
+                rec.args += chunk
+                this.logger.debug('tool:args:delta', { callId, name: rec.name, len: chunk.length })
+              }
+              return
+            }
+
+            if (/function_call.*arguments\.done|tool_call.*arguments\.done|tool_call\.done/.test(type)) {
+              const callId = (obj && (obj.id || obj.tool_call_id || obj.call_id)) as string
+              const name = (obj && (obj.name || obj.tool_name)) as string | undefined
+              let argsStr: string | undefined = (obj && (obj.arguments || obj.args)) as string | undefined
+              const rec = callId ? this.pendingToolCalls[callId] : undefined
+              if (!argsStr && rec) argsStr = rec.args
+              if (!rec && callId) this.pendingToolCalls[callId] = { name, args: argsStr || '' }
+              const finalName = name || rec?.name || 'unknown'
+              const finalArgs = argsStr || rec?.args || '{}'
+              delete this.pendingToolCalls[callId || '']
+              this.logger.info('tool:call', { callId, name: finalName, args_len: finalArgs.length })
+              void this.handleToolCall(callId, finalName, finalArgs)
+              return
+            }
 
             // USER transcript partials/final (handle multiple event shapes)
             if (/audio_transcription/.test(type)) {
@@ -346,16 +389,139 @@ export class RealtimeVoiceClient {
     // Attempt immediate send if channel open, otherwise onopen handler will send
     try {
       if (this.localDC && this.localDC.readyState === 'open') {
+        const sessionCfg = this.buildSessionConfig()
+        this.logger.info('session.update:send', {
+          tools: (sessionCfg.tools && (sessionCfg.tools as any[]).map((t: any) => t?.name)) || [],
+          tool_choice: (sessionCfg as any).tool_choice,
+          instructions_len: (sessionCfg as any).instructions?.length || 0,
+          instructions_snippet: ((sessionCfg as any).instructions || '').slice(0, 160),
+        })
         this.sendJSON({
           type: 'session.update',
-          session: {
-            input_audio_transcription: { model: 'whisper-1' },
-            turn_detection: { type: 'server_vad' },
-          },
+          session: sessionCfg,
         })
       }
     } catch (e) {
       this.logger.error('session.update:send:error', e)
+    }
+  }
+
+  private buildSessionConfig() {
+    const tools = this.cameraEnabled
+      ? [
+          {
+            type: 'function',
+            name: 'capture_camera',
+            description: "Capture a still image from the user's camera and attach it to the conversation as an image input.",
+            parameters: {
+              type: 'object',
+              properties: {
+                targetWidth: { type: 'number', description: 'Desired downscale width in pixels', default: 640 },
+              },
+            },
+          },
+        ]
+      : []
+
+    const instructions =
+      this.baseInstructions +
+      (this.cameraEnabled
+        ? ' Image capture is available via the capture_camera tool when helpful.'
+        : ' Camera is currently unavailable; do not request images.')
+
+    return {
+      input_audio_transcription: { model: 'whisper-1' },
+      turn_detection: { type: 'server_vad' },
+      tool_choice: 'auto',
+      tools,
+      instructions,
+    }
+  }
+
+  // UI toggles whether camera is enabled; we reflect this in the agent session config
+  setCameraEnabled(enabled: boolean) {
+    this.cameraEnabled = !!enabled
+    this.logger.info('camera:enable:set', { enabled: this.cameraEnabled })
+    // If session is live, request a session update so tools/instructions reflect the change
+    try { this.requestSessionUpdate() } catch {}
+    // Also log intended next tool state immediately for clarity in UI logs
+    try {
+      const cfg = this.buildSessionConfig()
+      this.logger.info('session.update:pending', {
+        tools: (cfg.tools && (cfg.tools as any[]).map((t: any) => t?.name)) || [],
+        tool_choice: (cfg as any).tool_choice,
+      })
+    } catch {}
+  }
+
+  // Provided by UI when camera is enabled so tools can access a stream or video element
+  setCameraSource(source: { getVideo?: () => HTMLVideoElement | null; getStream?: () => MediaStream | null } | null) {
+    this.cameraSource = source
+    this.logger.info('camera:source:set', { hasVideo: !!source?.getVideo, hasStream: !!source?.getStream })
+  }
+
+  private async handleToolCall(callId: string | undefined, name: string, argsStr: string) {
+    try {
+      let args: any = {}
+      try { args = argsStr ? JSON.parse(argsStr) : {} } catch {
+        // Some models may emit non-JSON; ignore parse errors for now
+      }
+      if (name === 'capture_camera') {
+        // Pick the best available source
+        const video = this.cameraSource?.getVideo?.() || null
+        const stream = this.cameraSource?.getStream?.() || null
+        if (!video && !stream) {
+          this.logger.warn('tool:capture:unavailable', { reason: 'no_source' })
+          return
+        }
+        let targetWidth = typeof args?.targetWidth === 'number' ? args.targetWidth : 640
+        let quality = 0.75
+        this.logger.info('tool:capture:run', { targetWidth, via: video ? 'video' : 'stream' })
+        let res = await capture_camera({ video: video || undefined, stream: video ? undefined : stream || undefined, targetWidth, mime: 'image/jpeg', quality, debug: this.debugEnabled })
+        // Guard against DC max message size by reducing width/quality if needed for the image_url payload
+        const maxImageChars = 180_000 // conservative threshold for data channel message length
+        let attempts = 0
+        while (res.dataUrl.length > maxImageChars && attempts < 4) {
+          if (quality > 0.5) {
+            quality = Math.max(0.5, quality - 0.1)
+          } else {
+            const factor = 0.85
+            targetWidth = Math.max(320, Math.floor(res.width * factor))
+          }
+          this.logger.info('tool:capture:resize', { attempts: attempts + 1, nextWidth: targetWidth, nextQuality: quality, prevChars: res.dataUrl.length })
+          res = await capture_camera({ video: video || undefined, stream: video ? undefined : stream || undefined, targetWidth, mime: 'image/jpeg', quality, debug: this.debugEnabled })
+          attempts += 1
+        }
+        // 1) Attach the image to the conversation as an input_image part
+        this.logger.debug('conv.item.create:image')
+        this.sendJSON({
+          type: 'conversation.item.create',
+          previous_item_id: null,
+          item: {
+            type: 'message',
+            role: 'user',
+            content: [
+              { type: 'input_text', text: 'Camera capture' },
+              { type: 'input_image', image_url: res.dataUrl },
+            ],
+          },
+        })
+        // 2) Resolve the tool call with a small textual output (no image data)
+        if (callId) {
+          const smallOutput = JSON.stringify({ attached: true, width: res.width, height: res.height })
+          this.logger.debug('tool:output:send', { callId, bytes: smallOutput.length })
+          this.sendJSON({ type: 'tool_outputs.create', tool_outputs: [{ tool_call_id: callId, output: smallOutput }] })
+        }
+        this.logger.info('tool:capture:result', { callId, width: res.width, height: res.height, bytes: res.bytesApprox })
+        // 3) Nudge the model to respond now that the image is in context
+        this.logger.debug('response.create:after_tool')
+        this.sendJSON({ type: 'response.create', response: { modalities: ['audio', 'text'], instructions: 'Use the most recent image to answer the user.' } })
+        try { this.onCaptureCb?.(res.dataUrl) } catch {}
+        return
+      }
+      this.logger.warn('tool:unknown', { name })
+    } catch (e) {
+      this.logger.error('tool:handler:error', e)
     }
   }
 
@@ -365,6 +531,11 @@ export class RealtimeVoiceClient {
   }
   onAssistantTranscript(fn: (update: { text: string; final: boolean }) => void) {
     this.onAssistantTranscriptCb = fn
+  }
+
+  // UI can display last image captured by a tool call
+  onToolCapture(fn: (dataUrl: string) => void) {
+    this.onCaptureCb = fn
   }
 
   private handleUsage(responseId: string, u: Usage) {

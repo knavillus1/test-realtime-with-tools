@@ -195,3 +195,15 @@ Format: ID,ARTIFACT_ID,NAME,STATUS,IS_FILE,PARENT
 181,SACC-181,Styling + Theme System Validation,PASSED,false,PRD-160
 182,SACC-182,Layout + Sidebar + Controls,PASSED,false,PRD-160
 183,SACC-183,Camera + Transcript + Meters,PASSED,false,PRD-160
+184,PRD-184,Camera Source Debug Log Noise Reduction,COMPLETED,true,
+185,ADR-185,Stabilize Camera Source Logging Path,,false,PRD-184
+186,REQ-186,Suppress duplicate camera source logs,COMPLETED,false,PRD-184
+187,REQ-187,Stabilize React camera source provider,COMPLETED,false,PRD-184
+188,REQ-188,Automated tests for logging guard,COMPLETED,false,PRD-184
+189,REQ-189,Preserve developer workflows,COMPLETED,false,PRD-184
+190,TASKPRD-190,Camera Source Debug Log Noise Reduction Tasks,COMPLETED,true,
+191,TASK-191,Guard duplicate camera source updates inside RealtimeVoiceClient,COMPLETED,false,TASKPRD-190
+192,TASK-192,Stabilize camera source callbacks in RealtimeVoice route,COMPLETED,false,TASKPRD-190
+193,TASK-193,Add frontend tests for camera source logging guard,COMPLETED,false,TASKPRD-190
+194,SACC-194,Validate automated camera logging safeguards,PASSED,false,PRD-184
+195,UACC-195,Verify camera log noise reduction in UI,PASSED,false,PRD-184

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RealtimeVoiceClient } from './realtimeClient'
+import * as realtimeLogger from './realtimeLogger'
 
 class MockTrack {
   enabled = true
@@ -59,5 +60,36 @@ describe('RealtimeVoiceClient', () => {
     // Stop without throwing
     c.stop()
   })
-})
 
+  it('logs camera source only on distinct changes and after reset', async () => {
+    const c = new RealtimeVoiceClient('/api/realtime/token')
+    const audio = document.createElement('audio')
+    await c.start(audio)
+
+    // Spy on logger.info
+    const spy = vi.spyOn((c as any), 'logger', 'get').mockReturnValue(realtimeLogger.createRealtimeLogger(false))
+    const infoSpy = vi.spyOn((c as any).logger, 'info')
+
+    // Helper mock sources (distinct by reference)
+    const srcA = { getVideo: () => null, getStream: () => null }
+    const srcB = { getVideo: () => null, getStream: () => null }
+
+    // First set should log
+    ;(c as any).setCameraSource(srcA)
+    // Duplicate should NOT log
+    ;(c as any).setCameraSource(srcA)
+    // Distinct should log
+    ;(c as any).setCameraSource(srcB)
+    // Clearing to null should log
+    ;(c as any).setCameraSource(null)
+    // After clear, setting A again should log
+    ;(c as any).setCameraSource(srcA)
+
+    // Count camera:source:set occurrences
+    const calls = infoSpy.mock.calls.filter((c) => c[0] === 'camera:source:set')
+    expect(calls.length).toBe(4)
+
+    c.stop()
+    spy.mockRestore()
+  })
+})

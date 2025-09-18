@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/realtime-voice.css'
 import CameraPanel from '../components/CameraPanel'
 import { RealtimeVoiceClient } from '../services/realtimeClient'
@@ -273,10 +273,13 @@ export default function RealtimeVoice() {
                     variant="preview"
                     onPermissionChange={(p) => setCameraPermission(p)}
                     onCapture={(url) => setLatestCapture(url)}
-                    onSourceAvailable={(src) => {
-                      cameraSourceRef.current = src
-                      ;(clientRef.current as any)?.setCameraSource?.(src)
-                    }}
+                    onSourceAvailable={useCallback((src) => {
+                      // Only update when instance reference actually changes
+                      if (cameraSourceRef.current !== src) {
+                        cameraSourceRef.current = src
+                        ;(clientRef.current as any)?.setCameraSource?.(src)
+                      }
+                    }, [])}
                   />
                 </div>
                 <div className="cam-footer">

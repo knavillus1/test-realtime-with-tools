@@ -39,6 +39,8 @@ export class RealtimeVoiceClient {
   private onAssistantTranscriptCb: ((update: { text: string; final: boolean }) => void) | null = null
   private onCaptureCb: ((dataUrl: string) => void) | null = null
   private cameraSource: { getVideo?: () => HTMLVideoElement | null; getStream?: () => MediaStream | null } | null = null
+  // Cache last accepted camera source to suppress duplicate logs/updates
+  private lastCameraSource: { getVideo?: () => HTMLVideoElement | null; getStream?: () => MediaStream | null } | null = null
   private pendingToolCalls: Record<string, { name?: string; args: string }> = {}
 
   constructor(private tokenUrl: string = "/api/realtime/token") {}
@@ -171,6 +173,8 @@ export class RealtimeVoiceClient {
       this.audioEl.srcObject = null
     }
     this.stopStatsLogging()
+    // Reset cached camera source to ensure future activations log correctly
+    this.lastCameraSource = null
   }
   setDebug(enabled: boolean) {
     this.debugEnabled = !!enabled
@@ -444,7 +448,13 @@ export class RealtimeVoiceClient {
 
   // Provided by UI when camera is enabled so tools can access a stream or video element
   setCameraSource(source: { getVideo?: () => HTMLVideoElement | null; getStream?: () => MediaStream | null } | null) {
+    // Identity guard: avoid logging/state churn if reference unchanged
+    if (Object.is(source, this.lastCameraSource)) {
+      this.cameraSource = source
+      return
+    }
     this.cameraSource = source
+    this.lastCameraSource = source
     this.logger.info('camera:source:set', { hasVideo: !!source?.getVideo, hasStream: !!source?.getStream })
   }
 
